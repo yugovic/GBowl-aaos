@@ -1,0 +1,387 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>G FLOW</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one instrument-panel column. Real screenshots carry the page; each section reads like a page from the cockpit manual. Single dark look, matching the app. */
+:root {
+  --bg: #070a0d;          /* app background rgb(7,10,13) */
+  --panel: #11171c;       /* dialog panel rgb(17,23,28) */
+  --line: #2b343a;        /* grid rgb(43,52,58) */
+  --ink: #f0f3ed;         /* ink rgb(240,243,237) */
+  --muted: #97a5aa;       /* muted rgb(151,165,170) */
+  --lime: #bef264;        /* accent rgb(190,242,100) */
+  --gold: #ffbb63;        /* 0.30 G ring */
+  --st-mild: #6cdb9d;     /* 緑：やさしい */
+  --st-smart: #66b9ff;    /* 青：しなやか */
+  --st-rough: #e5ecec;    /* 白：揺れが大きい */
+  --st-idle: #5f6b71;     /* 灰：評価待ち */
+  --f-display: "Chakra Petch", "Zen Kaku Gothic New", system-ui, sans-serif;
+  --f-body: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--f-body); font-size: 15px; line-height: 1.8;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 72px;
+}
+.wrap { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 72px; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; line-height: 1.25; text-wrap: balance; margin: 0; }
+h2 { font-size: 1.6rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0; max-width: 65ch; }
+a { color: var(--lime); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+code, .mono { font-family: var(--f-mono); font-size: .88em; }
+.label {
+  font-family: var(--f-mono); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+}
+section { display: flex; flex-direction: column; gap: 20px; }
+.sec-head { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 18px; }
+
+/* Hero */
+.hero { display: flex; flex-direction: column; gap: 22px; }
+.hero-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
+.hero h1 { font-size: clamp(2.6rem, 7vw, 4.2rem); font-weight: 700; letter-spacing: .02em; }
+.hero h1 span { color: var(--lime); }
+.hero .lede { font-size: 1.05rem; color: var(--ink); }
+.hero .sub { color: var(--muted); }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag { font-family: var(--f-mono); font-size: .75rem; border: 1px solid var(--line); border-radius: 3px; padding: 3px 9px; color: var(--muted); }
+.tag.on { border-color: var(--lime); color: var(--lime); }
+
+/* Screenshots */
+figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.shot { border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: var(--panel); }
+.shot img { display: block; width: 100%; height: auto; }
+figcaption { font-size: .85rem; color: var(--muted); }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+
+/* Annotated dashboard legend */
+.zones { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.zone { background: var(--bg); padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.zone p { font-size: .9rem; color: var(--muted); }
+.zone h3 { color: var(--ink); }
+
+/* Coaching states */
+.states { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.state { display: grid; grid-template-columns: 14px 1fr; gap: 4px 12px; align-items: start; padding: 14px 16px; border: 1px solid var(--line); border-radius: 4px; }
+.state .lamp { width: 14px; height: 14px; border-radius: 50%; margin-top: 5px; background: var(--c); box-shadow: 0 0 10px var(--c); }
+.state b { font-family: var(--f-display); font-weight: 600; }
+.state p { grid-column: 2; font-size: .85rem; color: var(--muted); }
+.state.idle .lamp { box-shadow: none; }
+
+.formula { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 16px 18px; overflow-x: auto; }
+.formula pre { margin: 0; font-family: var(--f-mono); font-size: .85rem; line-height: 1.7; color: var(--ink); white-space: pre; }
+.formula pre .k { color: var(--lime); }
+.note { font-size: .85rem; color: var(--muted); border-left: 2px solid var(--gold); padding-left: 12px; }
+
+/* Tables */
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 4px; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--f-mono); font-weight: 400; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); background: var(--panel); }
+tr:last-child td { border-bottom: 0; }
+td:first-child { white-space: nowrap; font-weight: 700; }
+td.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--lime); }
+
+/* Steps */
+ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: flex; flex-direction: column; gap: 10px; }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: 2.2rem 1fr; gap: 12px; align-items: baseline; }
+ol.steps li::before { content: counter(s); font-family: var(--f-display); font-weight: 700; color: var(--lime); font-size: 1.1rem; }
+ol.steps li > div { min-width: 0; }
+.cmd { display: block; margin-top: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: 8px 12px; overflow-x: auto; white-space: nowrap; }
+
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px; }
+.two > div { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+ul.plain { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+ul.plain li::marker { color: var(--lime); }
+.files { font-family: var(--f-mono); font-size: .82rem; display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 14px 16px; overflow-x: auto; }
+.files span:nth-child(odd) { color: var(--lime); }
+.files span:nth-child(even) { color: var(--muted); font-family: var(--f-body); }
+
+footer { color: var(--muted); font-size: .8rem; border-top: 1px solid var(--line); padding-top: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+@media (max-width: 520px) {
+  body { padding-block: 24px 48px; }
+  .wrap { gap: 56px; }
+  td:first-child { white-space: normal; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .state .lamp { transition: transform .2s; }
+  .state:hover .lamp { transform: scale(1.25); }
+}
+</style>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="label">Android Automotive OS · Prototype</div>
+        <h1>G <span>FLOW</span></h1>
+      </div>
+      <div class="tags">
+        <span class="tag on">Kotlin / Canvas</span>
+        <span class="tag">API 34 Automotive</span>
+        <span class="tag">distractionOptimized</span>
+      </div>
+    </div>
+    <p class="lede">運転中のGを「ボウルの中のボール」として見せ、G一定のきれいな運転を遊びに変えるAAOSネイティブアプリです。</p>
+    <p class="sub">制動・旋回・加速のGを滑らかにつなぐ「流れ」が名前の由来です。国政久郎氏のG理論と、音でGがわかる本家G-Bowlの考え方に着想を得ています。旧称は「まるG」。</p>
+    <figure>
+      <div class="shot"><img src="img/dashboard.png" alt="G FLOWのダッシュボード。中央にGボウル、左に走行評価、右にG情報、下に操作バー" width="1024" height="600"></div>
+      <figcaption>デモ走行中のダッシュボード（AAOSエミュレーター、Automotive 1024p landscape）。センサーがなくても起動直後から約34秒のお手本ラップが流れます。</figcaption>
+    </figure>
+  </header>
+
+  <section>
+    <div class="sec-head">
+      <div class="label">Dashboard</div>
+      <h2>画面の見方</h2>
+    </div>
+    <p>チャコールブラックとライムを基調に、中央・左・右で役割を分けています。数値は実際のGを表示し、ボウルとグラフの表示範囲は 0–0.50 G です。</p>
+    <div class="zones">
+      <div class="zone"><div class="label">中央</div><h3>Gボウル</h3><p>ボールは慣性方向へ動きます。制動で上、加速で下、右旋回で左。金色の帯が目標G（0.30 ± 0.03 G、乗ると光る）、軌跡は直近 2.6 秒、外周の発光アークは 0.50 G で一周します。</p></div>
+      <div class="zone"><div class="label">左</div><h3>走行評価</h3><p>緑・青・白のランプ、5点満点、ステージ、過去の平均。i-DMの公開技術を参考にしたG FLOW独自のコーチングです。</p></div>
+      <div class="zone"><div class="label">右</div><h3>G情報</h3><p>現在の状態、直近 12 秒の合成Gグラフ、横Gと前後G。入力が1秒以上途絶えると「入力待ち」に切り替わります。</p></div>
+      <div class="zone"><div class="label">下</div><h3>操作バー</h3><p>入力モード（デモ・実センサー・ネットワーク・なぞり練習）、ドリルとレッスン、水平補正、サウンド、表示スタイル、走行終了・振り返り、使い方、ホーム。狭い画面では横スクロールします。</p></div>
+    </div>
+    <div class="pair">
+      <figure>
+        <div class="shot"><img src="img/ripple.png" alt="波紋表示スタイルのダッシュボード" width="1024" height="600" loading="lazy"></div>
+        <figcaption>表示スタイルを「波紋」にした状態。音は穏やかになり、左の評価ランプは動き続けます。</figcaption>
+      </figure>
+      <figure>
+        <div class="shot"><img src="img/guide.png" alt="使い方ダイアログ" width="1024" height="768" loading="lazy"></div>
+        <figcaption>「使い方」ダイアログ。Gの読み方と評価の意味を停車中に確認できます。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="label">Coaching</div>
+      <h2>走行評価のしくみ</h2>
+    </div>
+    <p>前後・左右それぞれに体の揺れを推定するばね質量減衰モデルを置き、G変化の滑らかさ、一定Gの維持、短時間の操作繰り返しを見ます。Gが大きいことだけでは減点しません。</p>
+    <div class="states">
+      <div class="state" style="--c: var(--st-mild)"><span class="lamp"></span><b>緑　やさしい</b><p>有効な操作中で、青・白の条件に当たらない状態。</p></div>
+      <div class="state" style="--c: var(--st-smart)"><span class="lamp"></span><b>青　しなやか</b><p>滑らかなG変化か、一定Gの維持を検出した状態。澄んだ音が鳴ります。</p></div>
+      <div class="state" style="--c: var(--st-rough)"><span class="lamp"></span><b>白　揺れが大きい</b><p>揺れ指標がステージの閾値を超えた状態。音に濁りが加わります。</p></div>
+      <div class="state idle" style="--c: var(--st-idle)"><span class="lamp"></span><b>灰　評価待ち</b><p>ウォームアップ、欠測、微小Gのみ。時間にも点数にも数えません。</p></div>
+    </div>
+    <div class="formula">
+<pre><span class="k">score</span> = clamp(3 + 2·B/T − 3·W/T − min(1, 0.12·F), 0, 5)
+
+T = 有効操作秒数   B = 青の秒数   W = 白の秒数
+F = 5秒窓で3回目以降となった操作イベント数
+
+モデル  q'' + 2ζω q' + ω² q = ω² a     ω = 2π × 1.2 Hz,  ζ = 0.35</pre>
+    </div>
+    <figure>
+      <div class="shot"><img src="img/review.png" alt="走行の振り返りダイアログ。今回の点数、項目別評価、青と白の秒数" width="1024" height="768" loading="lazy"></div>
+      <figcaption>「走行終了」で開く振り返り。今回の点数、加速・減速・旋回の項目別評価、青/白の秒数、繰り返し回数、ワンポイントを表示します。</figcaption>
+    </figure>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>ステージ</th><th>白判定の指標閾値</th><th>一定Gで青になる躍度</th></tr></thead>
+        <tbody>
+          <tr><td>Stage 1</td><td class="num">0.065</td><td class="num">&lt; 0.15 G/s</td></tr>
+          <tr><td>Stage 2</td><td class="num">0.050</td><td class="num">&lt; 0.125 G/s</td></tr>
+          <tr><td>Stage 3</td><td class="num">0.038</td><td class="num">&lt; 約0.107 G/s</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>評価30秒以上かつG変化2回以上の走行を、直近10回まで記録します。10回分の平均 4.8 以上を5回続けると次のステージへ進みます。実走行の履歴は端末に保存し、デモは別の一時履歴で練習します。</p>
+    <p class="note">係数・閾値・採点式はG FLOW独自の設定で、純正i-DMの再現ではありません。実車での一致率や快適性は未検証です。計算の詳細は <a href="idm-coaching.md">idm-coaching.md</a> にあります。</p>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="label">Play</div>
+      <h2>日頃から使いたくなる要素</h2>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>要素</th><th>内容</th></tr></thead>
+        <tbody>
+          <tr><td>おだんご</td><td>コーナー1つを目標G（0.30 G）付近で一定に保てたら獲得。連続でCOMBO加算。</td></tr>
+          <tr><td>独自コーチング</td><td>前後・左右の揺れモデル、滑らかなG変化、一定G、操作頻度を評価。Gの大小だけでは減点しない。</td></tr>
+          <tr><td>青・緑・白</td><td>青＝しなやか、緑＝やさしい、白＝揺れが大きい。音も評価に連動。</td></tr>
+          <tr><td>ステージ</td><td>全3段階。直近10回の平均4.8以上を5回連続で昇格。</td></tr>
+          <tr><td>音フィードバック</td><td>Gの大きさがピッチと音量に。画面を見なくても耳でわかるのが安全設計の中心。</td></tr>
+          <tr><td>デモ走行</td><td>約34秒のお手本ラップをループ再生。センサーがなくても起動直後から動く。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="label">Run</div>
+      <h2>ビルドと実行</h2>
+    </div>
+    <div class="two">
+      <div>
+        <h3>Android Studio で</h3>
+        <ol class="steps">
+          <li><div>このフォルダを開き、Gradle Sync を待つ。</div></li>
+          <li><div>SDK Manager で Android 14 (API 34) の <b>Automotive</b> システムイメージを入れる。</div></li>
+          <li><div>Device Manager → Automotive →「Automotive (1024p landscape)」でAVDを作る。</div></li>
+          <li><div>AVDを起動して <code>app</code> を Run。デモ走行がすぐ動きます。</div></li>
+        </ol>
+      </div>
+      <div>
+        <h3>実センサーを試す</h3>
+        <ul class="plain">
+          <li>操作バーの「入力モード」で実センサーに切り替える。</li>
+          <li>エミュレーターの Extended Controls → Virtual sensors で加速度を注入するか、コンソールから:
+            <code class="cmd">adb emu sensor set acceleration 1.5:0:9.8</code>（右に約0.15 G）</li>
+          <li>静止した状態で「水平補正」を押し、次の入力をゼロ点にする。</li>
+          <li>実車では端末を水平・上端を進行方向に。取付の傾きは静的オフセットとして吸収します。</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">GAS搭載車のPlay配信はアプリカテゴリが限られ、Gメーターはどれにも当てはまりません。そのため素のAAOS（検証機・エミュレーター・開発用ヘッドユニット）へ直接インストールする前提にしています。</p>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="label">Learn</div>
+      <h2>Gを転がす — 学びのモード</h2>
+    </div>
+    <p>ブレーキから旋回、旋回から加速へ移るとき、合成Gを保ったまま向きだけを回すことを「転がす」と呼びます。G FLOW はコーナーごとにこの受け渡しを測り、ボールが外側の円に沿えば <b>円弧</b>、内側へ近道すれば <b>近道</b>、いったん中心まで戻れば <b>L字</b>（G抜け）と判定します。Gの大きさでは点を上げません。</p>
+    <figure>
+      <div class="shot"><img src="img/learn-review-demo.png" alt="走行の振り返り。右側のコーナーカードに、G‑G図と理想の円弧、G抜けの印、指標と一言" width="1024" height="670" loading="lazy"></div>
+      <figcaption>「走行終了」で開く振り返り。右のコーナーカードは、G‑G 図に理想の円弧（金の破線）とG抜けの印を重ね、|G| の流れ・G抜け・円弧率・旋回中のゆらぎ・一言を並べます。これはお手本ラップの右コーナーで、進入も立ち上がりも円弧です。</figcaption>
+    </figure>
+    <div class="pair">
+      <figure>
+        <div class="shot"><img src="img/learn-demo-caption.png" alt="デモ走行中のダッシュボード。ボウルの下に字幕" width="1024" height="592" loading="lazy"></div>
+        <figcaption>デモ走行の字幕。いまの場面を言葉で示します（「ブレーキを残したまま曲がり始める ― Gを転がす」）。</figcaption>
+      </figure>
+      <figure>
+        <div class="shot"><img src="img/learn-review-trace.png" alt="なぞり練習で中心を通ったコーナーのカード。L字と判定" width="1024" height="670" loading="lazy"></div>
+        <figcaption>なぞり練習。指でボウルをなぞるとGになります。中心を通ってなぞると L字（G抜け 94〜96%）と判定され、一言が付きます。</figcaption>
+      </figure>
+    </div>
+    <h3>走りながら育てる（Phase 2）</h3>
+    <p>受け渡しでGが抜けると音量が沈み（音の谷）、Gを保ったまま転がせたときだけ上がる2音のチャイムが鳴ります。ボウルの金色のリングは目標G ±0.03 G の帯になり、乗っている間だけ光ります。「ドリル」では5つの課題を試技ごとに自動で判定し、3回成功すると次の課題へ進みます。</p>
+    <div class="pair">
+      <figure>
+        <div class="shot"><img src="img/learn-band-on.png" alt="ボールが目標の帯に乗り、帯が光っているダッシュボード" width="1024" height="592" loading="lazy"></div>
+        <figcaption>目標の帯。|G| が 0.30 ± 0.03 G に入ると帯が光り、右のパネルに「帯の中」と保持率が出ます。</figcaption>
+      </figure>
+      <figure>
+        <div class="shot"><img src="img/learn-drill-picker.png" alt="ドリルの選択。5つの課題と合格条件" width="1024" height="616" loading="lazy"></div>
+        <figcaption>ドリルの選択。実センサーでは場所（実車 0.20 G・上限 0.25 G／シミュレーター 0.40 G）も選べます。</figcaption>
+      </figure>
+    </div>
+    <div class="pair">
+      <figure>
+        <div class="shot"><img src="img/learn-drill-brake.png" alt="まっすぐブレーキの1回目が合格した表示" width="1024" height="592" loading="lazy"></div>
+        <figcaption>試技ごとの判定。まっすぐブレーキは、Gを一定に保ち、最後を 0.25 秒以上かけて抜くと合格です。</figcaption>
+      </figure>
+      <figure>
+        <div class="shot"><img src="img/learn-review-ghost.png" alt="L字のコーナーカードに、お手本のゴーストが薄く重なっている" width="1024" height="670" loading="lazy"></div>
+        <figcaption>ゴースト。L字のコーナーに、お手本の軌跡を大きさをそろえて重ねます。自己ベストにも切り替えられます。</figcaption>
+      </figure>
+    </div>
+    <h3>練習の場を広げる（Phase 3）</h3>
+    <p>「ドリル」の上半分がレッスン Lv1〜6 になりました。クリアすると次が開き、進み具合は場所（なぞり練習・シミュレーター・実車）ごとに保存されます。「記録」では、走行ごとの結果を週ごとの円弧の割合と平均G抜けで見られます。入力モードに「ネットワーク」（UDP 47474）を足したので、PC の Godot から実機へも G が届き、ゲームの練習コースのスタートでドリルが始まり、ゴールで振り返りが開きます。</p>
+    <div class="pair">
+      <figure>
+        <div class="shot"><img src="img/learn-growth.png" alt="記録と成長の画面。週ごとの円弧の割合と平均G抜け、レッスンの進み具合、直近の走行" width="1024" height="640" loading="lazy"></div>
+        <figcaption>記録と成長。場所のタブごとに、直近8週のグラフ、レッスン（✓ クリア・▶ 挑戦中）、直近の走行を並べます。</figcaption>
+      </figure>
+      <figure>
+        <div class="shot"><img src="img/learn-net-drill.png" alt="ネットワーク入力で、ゲームからの合図で一定ホールドのドリルが始まった G FLOW" width="1024" height="592" loading="lazy"></div>
+        <figcaption>ネットワーク入力。Sonnet Drive の定常円オーバルで GO と同時に「ドリル開始（ネットワーク）/ 一定ホールド」。</figcaption>
+      </figure>
+    </div>
+    <figure>
+      <div class="shot"><img src="img/gd-hairpin.jpg" alt="Sonnet Drive の練習コース、ヘアピン・クリップを走る車" width="1024" height="576" loading="lazy"></div>
+      <figcaption>Sonnet Drive に足した練習コース「ヘアピン・クリップ」。ほかに定常円オーバルとエッセズ・ループ。</figcaption>
+    </figure>
+    <p class="note">閾値はG FLOW独自の仮置きで、実車での妥当性は未検証です。定義と検証は <a href="roll-metrics.md">roll-metrics.md</a>（Phase 1）・<a href="roll-drills.md">roll-drills.md</a>（Phase 2）・<a href="lessons-network.md">lessons-network.md</a>（Phase 3）、全体の構想は <a href="learning-update-2026-11-06.html">学びのモード（検討）</a> にあります。</p>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="label">Godot Link</div>
+      <h2>Godot のゲームで走って動かす</h2>
+    </div>
+    <p>Godot のアドオン <code>gflow_link</code> が、走っている車の横G・前後Gを毎秒30回、エミュレーターのコンソール経由で加速度センサーへ流し込みます。G FLOW を「実センサー」モードにしておけば、ゲームの走りでボールが動き、評価も付きます。アプリ側の変更はありません。</p>
+    <figure>
+      <div class="shot"><img src="img/godot-link-game.jpg" alt="Sonnet Drive で右コーナーを走る赤い車" width="1200" height="675" loading="lazy"></div>
+      <figcaption>Sonnet Drive（Godot 4.7）。プレイヤー車をグループ <code>gflow_target</code> に入れるだけで送信が始まります。</figcaption>
+    </figure>
+    <div class="pair">
+      <figure>
+        <div class="shot"><img src="img/godot-link-brake.png" alt="制動中のG FLOW。ボールが上へ" width="1024" height="600" loading="lazy"></div>
+        <figcaption>制動。前後 −0.37 G でボールは上（制動側）へ。</figcaption>
+      </figure>
+      <figure>
+        <div class="shot"><img src="img/godot-link-corner.png" alt="右コーナー中のG FLOW。ボールが左へ" width="1024" height="600" loading="lazy"></div>
+        <figcaption>右コーナー。横 +0.64 G でボールは外側（左）へ。</figcaption>
+      </figure>
+    </div>
+    <ol class="steps">
+      <li><div>加速度センサーのある AVD <code>ACxAA</code> を起動する（<code>GBowl_AAOS</code> はセンサーなし）。</div></li>
+      <li><div>G FLOW の「入力モード」を「実センサー」にする。</div></li>
+      <li><div>Godot のゲームでレースを始める。出力に <code>[gflow] connected</code> が出れば流れています。</div></li>
+    </ol>
+    <p class="note">エミュレーター専用の方式です。実機のヘッドユニットで使うには、G FLOW にネットワーク入力を足す必要があります。詳細は <a href="godot-link.md">godot-link.md</a>。</p>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="label">Source</div>
+      <h2>構成と次の一手</h2>
+    </div>
+    <div class="two">
+      <div>
+        <h3>app/src/main/java/jp/yogilab/marug/</h3>
+        <div class="files">
+          <span>MainActivity.kt</span><span>フルスクリーンUI・モード切替・ボタンバー</span>
+          <span>GBowlView.kt</span><span>ボウル・リング・軌跡・ボール・HUDの描画</span>
+          <span>GSources.kt</span><span>実センサー・デモ走行（字幕つき）・なぞり練習</span>
+          <span>ScoreEngine.kt</span><span>滑らかさ加点・おだんご・コンボ・称号</span>
+          <span>DriveCoach.kt</span><span>揺れモデル・緑青白の評価・5点満点</span>
+          <span>RollAnalyzer.kt</span><span>コーナーの切り出し・転がし（G抜け・円弧率）・ゆらぎ</span>
+          <span>CornerCardView.kt</span><span>振り返りのコーナーカード・ゴースト</span>
+          <span>LiveCues.kt</span><span>目標の帯（保持率）・音の谷</span>
+          <span>Drills.kt</span><span>ドリル7課題と練習の場所の自動判定</span>
+          <span>Lessons.kt</span><span>レッスン Lv1〜6 と場所ごとの進み具合</span>
+          <span>GrowthHistory.kt</span><span>走行ごとの記録と週ごとのまとめ</span>
+          <span>GrowthView.kt</span><span>記録と成長の画面</span>
+          <span>NetInput.kt</span><span>ネットワーク入力（UDP 47474）</span>
+          <span>CoachProgress.kt</span><span>直近10回の平均・ステージ・二重保存防止</span>
+          <span>CoachHistoryStore.kt</span><span>実走行の点数履歴を端末に保存</span>
+          <span>SoundFx.kt</span><span>連続トーン・獲得ベル・音の谷・転がしのチャイム</span>
+        </div>
+      </div>
+      <div>
+        <h3>ロードマップ</h3>
+        <ul class="plain">
+          <li>Car API の車速（PERF_VEHICLE_SPEED）で速度域別の目標G</li>
+          <li>GPSログと合成した「コースマップ×G絵」リプレイ</li>
+          <li>生のGログと走行サマリーを保存して週次ふりかえり</li>
+          <li>ステアリングのハードキー対応で走行中のタッチをなくす</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>G FLOW · jp.yogilab.marug</span>
+    <span>スクリーンショット: 2026-11-08 AAOSエミュレーター（デモ走行）</span>
+  </footer>
+</div>

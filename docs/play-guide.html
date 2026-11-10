@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>G FLOW 遊び方ガイド</title>
+<meta name="description" content="G FLOW の遊び方。起動、画面の読み方、音、ドリル、振り返りまでを学ぶ順に説明します。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Same cockpit palette as g-flow-overview.html. Single dark look, matching the app. */
+:root {
+  --bg: #070a0d;
+  --panel: #11171c;
+  --line: #2b343a;
+  --ink: #f0f3ed;
+  --muted: #97a5aa;
+  --lime: #bef264;
+  --gold: #ffbb63;
+  --red: #ff6a6a;
+  --st-mild: #6cdb9d;
+  --st-smart: #66b9ff;
+  --st-rough: #e5ecec;
+  --st-idle: #5f6b71;
+  --f-display: "Chakra Petch", "Zen Kaku Gothic New", system-ui, sans-serif;
+  --f-body: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg); color: var(--ink);
+  font-family: var(--f-body); font-size: 15px; line-height: 1.8;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 72px;
+  overflow-wrap: anywhere;
+}
+.wrap { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 72px; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; line-height: 1.3; text-wrap: balance; margin: 0; }
+h2 { font-size: 1.6rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0; max-width: 68ch; }
+a { color: var(--lime); }
+a:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+code, .mono { font-family: var(--f-mono); font-size: .88em; }
+b.g { color: var(--gold); } b.l { color: var(--lime); } b.bl { color: var(--st-smart); } b.r { color: var(--red); } b.gr { color: var(--st-mild); }
+.label { font-family: var(--f-mono); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+section { display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 16px; }
+.sec-head { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 18px; }
+.sec-head .label b { color: var(--lime); font-weight: 600; }
+
+/* Hero */
+.hero { display: flex; flex-direction: column; gap: 22px; }
+.hero h1 { font-size: clamp(2.2rem, 7vw, 3.8rem); font-weight: 700; letter-spacing: .02em; }
+.hero h1 span { color: var(--lime); }
+.hero .lede { font-size: 1.05rem; }
+.summary { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--lime); border-radius: 4px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+.summary h2 { font-size: 1.15rem; }
+.summary ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; }
+.summary li::marker { color: var(--lime); }
+
+/* TOC */
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+nav.toc a { display: flex; gap: 10px; align-items: baseline; text-decoration: none; color: var(--ink); border: 1px solid var(--line); border-radius: 3px; padding: 8px 12px; font-size: .9rem; }
+nav.toc a:hover { border-color: var(--lime); }
+nav.toc a span { font-family: var(--f-display); font-weight: 700; color: var(--lime); }
+
+/* Screenshots */
+figure { margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.shot { border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: var(--panel); }
+.shot img { display: block; width: 100%; height: auto; }
+figcaption { font-size: .85rem; color: var(--muted); }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; }
+
+/* Cards / grids */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; }
+.card { border: 1px solid var(--line); border-radius: 4px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; min-width: 0; background: var(--bg); }
+.card p { font-size: .9rem; color: var(--muted); }
+.card .label { color: var(--lime); }
+.zones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.zone { background: var(--bg); padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.zone p, .zone li { font-size: .9rem; color: var(--muted); }
+.zone ul { margin: 0; padding-left: 1.1em; }
+
+.states { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; }
+.state { display: grid; grid-template-columns: 14px 1fr; gap: 4px 12px; align-items: start; padding: 12px 14px; border: 1px solid var(--line); border-radius: 4px; }
+.state .lamp { width: 14px; height: 14px; border-radius: 50%; margin-top: 6px; background: var(--c); box-shadow: 0 0 10px var(--c); }
+.state.idle .lamp { box-shadow: none; }
+.state b { font-family: var(--f-display); font-weight: 600; }
+.state p { grid-column: 2; font-size: .85rem; color: var(--muted); }
+
+/* Diagrams */
+.diagram { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 16px; }
+.diagram svg { display: block; width: 100%; height: auto; max-width: 560px; margin: 0 auto; }
+.diagram svg text { font-family: var(--f-body); fill: var(--muted); }
+.shapes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.shapes figure { align-items: center; text-align: center; }
+.shapes svg { width: 100%; max-width: 180px; height: auto; display: block; }
+.shapes figcaption b { display: block; font-family: var(--f-display); font-size: 1rem; }
+
+/* Tables */
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 4px; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--f-mono); font-weight: 400; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); background: var(--panel); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td:first-child { white-space: nowrap; font-weight: 700; }
+td.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--lime); }
+
+/* Steps */
+ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: flex; flex-direction: column; gap: 10px; }
+ol.steps li { counter-increment: s; display: grid; grid-template-columns: 2rem 1fr; gap: 10px; align-items: baseline; }
+ol.steps li::before { content: counter(s); font-family: var(--f-display); font-weight: 700; color: var(--lime); font-size: 1.1rem; }
+ol.steps li > div { min-width: 0; }
+ul.plain { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+ul.plain li::marker { color: var(--lime); }
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: .9rem; }
+.flow span { border: 1px solid var(--line); border-radius: 3px; padding: 3px 10px; background: var(--panel); }
+.flow i { font-style: normal; color: var(--muted); }
+
+/* Drills */
+.drills { display: flex; flex-direction: column; gap: 12px; }
+.drill { border: 1px solid var(--line); border-radius: 4px; padding: 16px 18px; display: grid; grid-template-columns: 2.4rem 1fr; gap: 6px 14px; }
+.drill .no { font-family: var(--f-display); font-weight: 700; font-size: 1.6rem; color: var(--lime); line-height: 1; padding-top: 2px; grid-row: span 3; }
+.drill > div { min-width: 0; }
+.drill .goal { color: var(--muted); font-size: .9rem; }
+.drill dl { margin: 6px 0 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; font-size: .88rem; }
+.drill dt { color: var(--muted); }
+.drill dd { margin: 0; min-width: 0; }
+.msg { font-family: var(--f-mono); font-size: .82rem; background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: 1px 6px; white-space: normal; }
+.fix { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
+.fix > div { padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: .88rem; min-width: 0; }
+.fix > div:nth-child(odd) { font-family: var(--f-mono); font-size: .82rem; color: var(--red); }
+.fix > div.h { font-family: var(--f-mono); font-size: .72rem; letter-spacing: .12em; color: var(--muted); background: var(--panel); }
+.fix > div:nth-last-child(-n+2) { border-bottom: 0; }
+
+.note { font-size: .85rem; color: var(--muted); border-left: 2px solid var(--gold); padding-left: 12px; }
+.warn { border: 1px solid var(--gold); border-radius: 4px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; background: rgba(255,187,99,.05); }
+.warn h3 { color: var(--gold); }
+
+footer { color: var(--muted); font-size: .8rem; border-top: 1px solid var(--line); padding-top: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+@media (max-width: 520px) {
+  body { padding-block: 24px 48px; }
+  .wrap { gap: 56px; }
+  h2 { font-size: 1.35rem; }
+  td:first-child { white-space: normal; }
+  th { white-space: normal; }
+  th, td { padding: 8px 10px; }
+  td code { overflow-wrap: anywhere; }
+  .shapes { gap: 6px; }
+  .fix { grid-template-columns: 1fr; }
+  .fix > div:nth-child(odd) { border-bottom: 0; padding-bottom: 2px; }
+  .fix > div.h:nth-child(2) { display: none; }
+  .fix > div:nth-last-child(2) { border-bottom: 0; }
+  .drill { grid-template-columns: 1fr; }
+  .drill .no { grid-row: auto; font-size: 1.2rem; }
+  .drill dl { grid-template-columns: 1fr; gap: 0 0; }
+  .drill dt { margin-top: 6px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div>
+      <div class="label">Play Guide · G FLOW</div>
+      <h1>G <span>FLOW</span> 遊び方ガイド</h1>
+    </div>
+    <p class="lede">G FLOW は、クルマにかかるG（加速度）を「ボウルの中のボール」と音で見せるアプリです。ブレーキ・ハンドル・アクセルのつなぎ目を滑らかにすると、ボールがきれいな円を描き、音が澄みます。このページでは、はじめての起動から、ドリルでの練習、走り終えた後の振り返りまでを、学ぶ順に説明します。</p>
+
+    <div class="summary">
+      <h2>要旨</h2>
+      <ul>
+        <li>G FLOW で練習するのは2つだけです。<b class="l">Gを一定に保つ</b>ことと、ブレーキ→旋回→加速の受け渡しで<b class="l">Gを転がす</b>ことです。転がし方は <b class="bl">円弧</b>・<b class="g">近道</b>・<b class="r">L字</b> の3つで判定します。</li>
+        <li>まずは<b>デモ走行</b>（約34秒のお手本ラップ、字幕つき）を見て、ボールの動きと音に慣れます。次に<b>なぞり練習</b>（停車中に指でボウルをなぞる）で、円弧とL字の違いを手で覚えます。</li>
+        <li>おすすめの進め方は<b>レッスン Lv1〜6</b> です（Gの地図を読む → 一定に保つ → まっすぐブレーキ → 進入で転がす → 立ち上がりで転がす → 1本を通して）。クリアすると次のレッスンが開いて自動で始まり、進み具合は場所ごとに保存されます。</li>
+        <li><b>ドリル</b>（全7つ）は、好きな課題を選んで繰り返すフリー練習です。どちらも1回ごとに自動で判定します。実車では目標 0.20 G、0.25 G を超えると合格になりません。</li>
+        <li>「走行終了」で振り返りを開き、コーナーカードでコーナーを1つずつ見直します。お手本や自己ベストの<b>ゴースト</b>を重ねて、形だけを比べられます。「<b>記録</b>」では、週ごとの円弧の割合と平均G抜けで上達を追えます。</li>
+        <li>Godot のゲーム（Sonnet Drive）とは<b>ネットワーク</b>入力でつながり、練習コースのスタートでドリルが始まり、ゴールで振り返りが開きます。</li>
+        <li>実車では<b>音だけ</b>を使います。画面は停車中に見てください。Gを大きくしても点は上がりません。</li>
+      </ul>
+    </div>
+
+    <nav class="toc" aria-label="目次">
+      <ol>
+        <li><a href="#about"><span>1</span>G FLOW で学ぶこと</a></li>
+        <li><a href="#first"><span>2</span>はじめての起動と画面の見方</a></li>
+        <li><a href="#modes"><span>3</span>操作バーと入力モード</a></li>
+        <li><a href="#sound"><span>4</span>音で走る</a></li>
+        <li><a href="#lessons"><span>5</span>レッスンで順に学ぶ</a></li>
+        <li><a href="#drills"><span>6</span>ドリルで自由に練習する</a></li>
+        <li><a href="#review"><span>7</span>走行終了と振り返り</a></li>
+        <li><a href="#growth"><span>8</span>記録と成長</a></li>
+        <li><a href="#godot"><span>9</span>Godot のゲームで走る</a></li>
+        <li><a href="#safety"><span>10</span>安全のために</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <!-- 1 -->
+  <section id="about">
+    <div class="sec-head">
+      <div class="label"><b>01</b> · About</div>
+      <h2>G FLOW で学ぶこと</h2>
+    </div>
+    <p>運転のGは、ブレーキで前へ、カーブで外へ、加速で後ろへかかります。G FLOW はそのGを、ボウルの中を転がるボールとして見せます。上手な人ほどGの変化が滑らかで、ボールが急に跳ねたり中心へ落ちたりしません。G FLOW が教えるのは、次の2つです。</p>
+    <div class="cards">
+      <div class="card">
+        <div class="label">Skill 1</div>
+        <h3>Gを一定に保つ</h3>
+        <p>ブレーキ中やカーブの最中に、Gの大きさをふらつかせずに保ちます。ボウルの金色の帯（目標G）にボールを乗せ続けるのが目安です。</p>
+      </div>
+      <div class="card">
+        <div class="label">Skill 2</div>
+        <h3>Gを転がす</h3>
+        <p>ブレーキから旋回、旋回から加速へ移るとき、Gの大きさを保ったまま向きだけを回します。ボールが外側の円に沿って回れば成功です。</p>
+      </div>
+    </div>
+    <p>受け渡しの形は3つに分かれます。下の図は右コーナーの進入（ブレーキ→右旋回）で、ボールが上（制動）から左（右旋回）へ移るところです。</p>
+    <div class="diagram">
+      <div class="shapes">
+        <figure>
+          <svg viewBox="0 0 160 160" role="img" aria-label="円弧: 外側の円に沿って回る">
+            <circle cx="80" cy="80" r="70" fill="none" stroke="#2b343a"/>
+            <circle cx="80" cy="80" r="42" fill="none" stroke="#5d523c" stroke-dasharray="4 4"/>
+            <line x1="80" y1="10" x2="80" y2="150" stroke="#2b343a"/><line x1="10" y1="80" x2="150" y2="80" stroke="#2b343a"/>
+            <path d="M80 38 A42 42 0 0 0 38 80" fill="none" stroke="#66b9ff" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="80" cy="38" r="5" fill="#f0f3ed"/><circle cx="38" cy="80" r="5" fill="#66b9ff"/>
+          </svg>
+          <figcaption><b class="bl">円弧</b>Gが抜けない。お手本の形</figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 160 160" role="img" aria-label="近道: 内側へまっすぐ近道する">
+            <circle cx="80" cy="80" r="70" fill="none" stroke="#2b343a"/>
+            <circle cx="80" cy="80" r="42" fill="none" stroke="#5d523c" stroke-dasharray="4 4"/>
+            <line x1="80" y1="10" x2="80" y2="150" stroke="#2b343a"/><line x1="10" y1="80" x2="150" y2="80" stroke="#2b343a"/>
+            <path d="M80 38 L38 80" fill="none" stroke="#ffbb63" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="80" cy="38" r="5" fill="#f0f3ed"/><circle cx="38" cy="80" r="5" fill="#ffbb63"/>
+          </svg>
+          <figcaption><b class="g">近道</b>途中でGが2〜3割落ちる</figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 160 160" role="img" aria-label="L字: いったん中心まで戻る">
+            <circle cx="80" cy="80" r="70" fill="none" stroke="#2b343a"/>
+            <circle cx="80" cy="80" r="42" fill="none" stroke="#5d523c" stroke-dasharray="4 4"/>
+            <line x1="80" y1="10" x2="80" y2="150" stroke="#2b343a"/><line x1="10" y1="80" x2="150" y2="80" stroke="#2b343a"/>
+            <path d="M80 38 L80 80 L38 80" fill="none" stroke="#ff6a6a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="80" cy="80" r="7" fill="none" stroke="#ff6a6a" stroke-width="2"/>
+            <circle cx="80" cy="38" r="5" fill="#f0f3ed"/><circle cx="38" cy="80" r="5" fill="#ff6a6a"/>
+          </svg>
+          <figcaption><b class="r">L字</b>Gがいったん抜ける（G抜け）</figcaption>
+        </figure>
+      </div>
+    </div>
+    <p class="note">判定は形だけを見ます。高いGで回っても点は上がりません。円弧はG抜け 15% 以下かつ理想の円弧に沿った時間 75% 以上、L字はG抜け 50% 以上、その間が近道です（数値はG FLOWの仮置きで、実車での妥当性は確かめている途中です）。</p>
+  </section>
+
+  <!-- 2 -->
+  <section id="first">
+    <div class="sec-head">
+      <div class="label"><b>02</b> · First Run</div>
+      <h2>はじめての起動と画面の見方</h2>
+    </div>
+    <p>起動すると、すぐに<b>デモ走行</b>が始まります。約34秒のお手本ラップがループで流れ、ボウルの下に、いまの場面が金色の字幕で出ます（例: 「ブレーキを残したまま曲がり始める ― Gを転がす」）。センサーがない端末でもそのまま動くので、まずは1〜2周眺めて、ボールの動きと音に慣れてください。</p>
+    <figure>
+      <div class="shot"><img src="img/learn-demo-caption.png" alt="デモ走行中の画面。中央のボウルでボールが左へ、下に金色の字幕" width="1024" height="592"></div>
+      <figcaption>デモ走行。トレイルブレーキから右コーナーへ入るところで、ボールは上から左へ、外側の円に沿って回っています。</figcaption>
+    </figure>
+
+    <h3>ボウルの読み方 ― ボールは体が押される向きへ動く</h3>
+    <p>ボールは慣性の向き、つまり体が押される向きへ動きます。中央の大きな数値は、横Gと前後Gを合わせた大きさ（合成G）です。</p>
+    <div class="diagram">
+      <svg viewBox="0 0 520 300" role="img" aria-label="ボウルの読み方。制動で上、加速で下、右旋回で左、左旋回で右">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#bef264"/></marker>
+        </defs>
+        <circle cx="260" cy="150" r="125" fill="#0b1014" stroke="#2b343a" stroke-width="2"/>
+        <circle cx="260" cy="150" r="75" fill="none" stroke="#ffbb63" stroke-width="15" stroke-opacity=".25"/>
+        <circle cx="260" cy="150" r="75" fill="none" stroke="#ffbb63" stroke-width="1.5"/>
+        <circle cx="260" cy="150" r="25" fill="none" stroke="#2b343a"/>
+        <line x1="135" y1="150" x2="385" y2="150" stroke="#2b343a"/><line x1="260" y1="25" x2="260" y2="275" stroke="#2b343a"/>
+        <line x1="260" y1="150" x2="260" y2="88" stroke="#bef264" stroke-width="2.5" marker-end="url(#ah)"/>
+        <line x1="260" y1="150" x2="260" y2="212" stroke="#bef264" stroke-width="2.5" marker-end="url(#ah)"/>
+        <line x1="260" y1="150" x2="198" y2="150" stroke="#bef264" stroke-width="2.5" marker-end="url(#ah)"/>
+        <line x1="260" y1="150" x2="322" y2="150" stroke="#bef264" stroke-width="2.5" marker-end="url(#ah)"/>
+        <circle cx="260" cy="150" r="7" fill="#66b9ff"/>
+        <text x="260" y="16" text-anchor="middle" font-size="15" style="fill:#f0f3ed">制動（ブレーキ）→ 上</text>
+        <text x="260" y="296" text-anchor="middle" font-size="15" style="fill:#f0f3ed">加速 → 下</text>
+        <text x="122" y="146" text-anchor="end" font-size="15" style="fill:#f0f3ed">右旋回</text>
+        <text x="122" y="166" text-anchor="end" font-size="13">→ 左（外側）</text>
+        <text x="398" y="146" font-size="15" style="fill:#f0f3ed">左旋回</text>
+        <text x="398" y="166" font-size="13">→ 右（外側）</text>
+        <text x="340" y="92" font-size="12" style="fill:#ffbb63">目標の帯 0.30 G</text>
+      </svg>
+    </div>
+    <ul class="plain">
+      <li>ボウルの目盛りは 0〜0.50 G です。外周の光るアークは 0.50 G で1周し、いまの合成Gを示します。</li>
+      <li>ボールの後ろの線は、直近 2.6 秒の軌跡です。円を描いていれば転がせています。</li>
+    </ul>
+
+    <h3>目標の帯（金色の帯）</h3>
+    <p>ボウルの金色の環は、目標G <b class="g">0.30 ± 0.03 G</b> の帯です（ドリル中はドリルの目標G）。合成Gが帯に入っている間だけ帯が光り、右のパネルに「帯の中」と出ます。</p>
+    <figure>
+      <div class="shot"><img src="img/learn-band-on.png" alt="ボールが目標の帯に乗り、帯が光っている画面。右のパネルに帯の中、保持83%" width="1024" height="592" loading="lazy"></div>
+      <figcaption>帯に乗った状態（なぞり練習）。合成G 0.32 G で帯が光り、右のパネルは「帯の中」「差 +0.02 G」「保持 83%」。ボウルの下は進行中のドリルと回数です。</figcaption>
+    </figure>
+
+    <div class="zones">
+      <div class="zone">
+        <div class="label">左 · Drive Coach</div>
+        <h3>走行評価</h3>
+        <ul>
+          <li>いまの評価をランプの色で表示（下の4色）。</li>
+          <li><b>5点満点</b>の点数。Gの大きさだけでは減点しません。</li>
+          <li><b>STAGE 1/3</b> と昇格カウント。直近10回の平均 4.8 以上を5回続けると次のステージへ（全3段階）。</li>
+          <li>Gボウル課題の<b>おだんご</b>と COMBO（5点満点とは別の遊び）。</li>
+        </ul>
+      </div>
+      <div class="zone">
+        <div class="label">右 · Telemetry</div>
+        <h3>G情報</h3>
+        <ul>
+          <li><b>目標の帯</b>の値と、合成Gとの差。</li>
+          <li><b>帯の中</b>: いま帯に乗っているとき点灯。</li>
+          <li><b>保持 %</b>: Gを使っていた時間（0.12 G 以上）のうち、帯の中にいた割合。1秒未満は「—」。</li>
+          <li>直近12秒のGグラフ、横G・前後Gの数値。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="states">
+      <div class="state" style="--c: var(--st-smart)"><span class="lamp"></span><b>青　しなやか</b><p>滑らかなG変化、または一定Gを保てている。目指すのはここ。</p></div>
+      <div class="state" style="--c: var(--st-mild)"><span class="lamp"></span><b>緑　やさしい</b><p>操作中で、青・白のどちらにも当たらない。</p></div>
+      <div class="state" style="--c: var(--st-rough)"><span class="lamp"></span><b>白　揺れが大きい</b><p>体が大きく揺れる操作。急なブレーキや急ハンドルで出やすい。</p></div>
+      <div class="state idle" style="--c: var(--st-idle)"><span class="lamp"></span><b>灰　評価待ち</b><p>起動直後・入力なし・ごく小さいGだけ。点数に数えない。</p></div>
+    </div>
+    <p class="note">コーナーを抜けた直後には、上に「進入 円弧 G抜け 2% / 立ち上がり 円弧 G抜け 5%」のような一言が出ます。おだんごを獲得したときは、おだんごの表示が優先されます。</p>
+  </section>
+
+  <!-- 3 -->
+  <section id="modes">
+    <div class="sec-head">
+      <div class="label"><b>03</b> · Controls</div>
+      <h2>操作バーと入力モード</h2>
+    </div>
+    <p>画面下の操作バーで、入力や表示を切り替えます。狭い画面では横にスクロールできます。</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>ボタン</th><th>できること</th></tr></thead>
+        <tbody>
+          <tr><td>入力モード</td><td>Gの入力元を切り替えます。押すたびに <b>デモ走行 → 実センサー → ネットワーク → なぞり練習 → デモ走行</b> の順。センサーのない端末では実センサーを飛ばします。</td></tr>
+          <tr><td>ドリル</td><td>レッスン Lv1〜6（上半分）とドリル7つ（下半分）から選んで練習します（<a href="#lessons">5章</a>・<a href="#drills">6章</a>）。</td></tr>
+          <tr><td>水平補正</td><td>実センサーのときだけ使えます。端末を水平に置き、静止した状態で押すと、次の入力をゼロ点にします。</td></tr>
+          <tr><td>サウンド</td><td>音の ON / OFF（<a href="#sound">4章</a>）。</td></tr>
+          <tr><td>表示スタイル</td><td><b>ボール</b>と<b>波紋</b>を切り替えます。波紋では音が穏やかになり、左の評価ランプは動き続けます。</td></tr>
+          <tr><td>走行終了</td><td>評価を確定して振り返りを開きます（<a href="#review">7章</a>）。</td></tr>
+          <tr><td>記録</td><td>「記録と成長」の画面を開きます（<a href="#growth">8章</a>）。</td></tr>
+          <tr><td>使い方</td><td>Gの読み方や評価の意味を、アプリの中で確認できます。</td></tr>
+          <tr><td>ホーム</td><td>アプリを離れます。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="label">DEMO</div>
+        <h3>デモ走行</h3>
+        <p>約34秒のお手本ラップ。字幕つき。デモの点数は実走行の履歴とは別の一時履歴で、昇格には使いません。</p>
+      </div>
+      <div class="card">
+        <div class="label">LIVE</div>
+        <h3>実センサー</h3>
+        <p>端末の加速度センサーで動きます。端末は水平に、上端を進行方向に向けて置き、停車中に「水平補正」を押してから走ります。</p>
+      </div>
+      <div class="card">
+        <div class="label">NET</div>
+        <h3>ネットワーク</h3>
+        <p>UDP 47474 でGを受け取ります。ボウルの下に端末の IP アドレスが出ます。Godot のゲームとつなぐときに使います（<a href="#godot">9章</a>）。</p>
+      </div>
+      <div class="card">
+        <div class="label">TRACE</div>
+        <h3>なぞり練習（停車中に）</h3>
+        <p>ボウルを指でなぞった位置がGになり、少し遅れてボールが追いかけます。指を離すとGが抜けます。ステージの点数には入りません。</p>
+      </div>
+    </div>
+    <p>なぞり練習では、上（制動）から外側の円に沿って横へ、横から下（加速）へ転がしてみてください。次に、わざと中心を通ってなぞると、L字との違いが音と振り返りではっきり分かります。</p>
+    <div class="pair">
+      <figure>
+        <div class="shot"><img src="img/ripple.png" alt="波紋表示スタイルの画面" width="1024" height="600" loading="lazy"></div>
+        <figcaption>表示スタイル「波紋」。音が穏やかになります。</figcaption>
+      </figure>
+      <figure>
+        <div class="shot"><img src="img/guide.png" alt="使い方ダイアログ" width="1024" height="768" loading="lazy"></div>
+        <figcaption>「使い方」ダイアログ。停車中にいつでも開けます。</figcaption>
+      </figure>
+    </div>
+    <p class="note">入力モードの切り替えと水平補正は、途中の評価を捨てて最初からにします。</p>
+  </section>
+
+  <!-- 4 -->
+  <section id="sound">
+    <div class="sec-head">
+      <div class="label"><b>04</b> · Sound</div>
+      <h2>音で走る</h2>
+    </div>
+    <p>G FLOW は、画面を見なくても耳でGが分かるように作っています。実車では音が主役です。</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>音</th><th>聞こえ方</th><th>意味</th></tr></thead>
+        <tbody>
+          <tr><td>連続音</td><td>Gが大きいほど高く、大きく</td><td>いまの合成Gの大きさ</td></tr>
+          <tr><td>左右の定位</td><td>右旋回では左から、左旋回では右から</td><td>横Gの向き。画面のボールと同じ側から聞こえる</td></tr>
+          <tr><td>音色</td><td>青の評価で澄んだ音、白で濁りが加わる</td><td>走行評価の色</td></tr>
+          <tr><td>音の谷</td><td>音量がいったん沈む</td><td>受け渡しでGが抜けた。近道でも聞き分けられ、L字ではほぼ消える</td></tr>
+          <tr><td>転がしのチャイム</td><td>上がる2音（ド→ソ）</td><td>ブレーキ→旋回、旋回→加速を<b>円弧</b>で転がせた。受け渡しの直後（1秒以内）に鳴る</td></tr>
+          <tr><td>おだんごのベル</td><td>単音のベル</td><td>コーナー1つを目標G付近で一定に保てた（Gボウル課題）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>練習のコツは、<b>音の谷を作らず、チャイムを鳴らす</b>ことです。音量が一定のまま左右へ流れていけば、Gを保ったまま転がせています。</p>
+  </section>
+
+  <!-- 5 -->
+  <section id="lessons">
+    <div class="sec-head">
+      <div class="label"><b>05</b> · Lessons</div>
+      <h2>レッスンで順に学ぶ</h2>
+    </div>
+    <p>はじめての人は、レッスンから進めるのがおすすめです。「ドリル」ボタンで開く一覧の<b>上半分がレッスン Lv1〜6</b>、下半分がフリーのドリルです。デモ走行中に一覧を開くと、なぞり練習に切り替わります。</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Lv</th><th>レッスン</th><th>やること</th><th>回数</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><b>Gの地図を読む</b></td><td>指示された向き（制動 → 右旋回 → 加速 → 左旋回）へボールを動かす</td><td class="num">4</td></tr>
+          <tr><td>2</td><td><b>一定に保つ</b></td><td>目標Gの帯に3秒とどまる</td><td class="num">3</td></tr>
+          <tr><td>3</td><td><b>まっすぐブレーキ</b></td><td>まっすぐ止まる。Gを一定に、最後は滑らかに抜く</td><td class="num">3</td></tr>
+          <tr><td>4</td><td><b>進入で転がす</b></td><td>制動から旋回へ、外側の円に沿って転がす</td><td class="num">5</td></tr>
+          <tr><td>5</td><td><b>立ち上がりで転がす</b></td><td>旋回から加速へ、外側の円に沿って転がす</td><td class="num">5</td></tr>
+          <tr><td>6</td><td><b>1本を通して</b></td><td>切り返しを含む一続きの走行で、受け渡し4回をすべて円弧に</td><td class="num">1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="label">✓ ▶ 🔒</div>
+        <h3>一覧の印</h3>
+        <p>✓ はクリア済み、▶ は挑戦中、🔒 はまだ開いていないレッスンです。🔒 の行には「Lv○ をクリアすると開きます」と出ます。</p>
+      </div>
+      <div class="card">
+        <div class="label">Clear</div>
+        <h3>クリアすると次へ</h3>
+        <p>回数ぶん成功すると「クリア Lv3 … / 次は Lv4 …」と出て、次のレッスンが自動で始まります。Lv6 をクリアすると「全レッスン修了」です。</p>
+      </div>
+      <div class="card">
+        <div class="label">Save</div>
+        <h3>場所ごとに保存</h3>
+        <p>進み具合は、なぞり練習・シミュレーター・実車の場所ごとに別々に端末へ保存されます。アプリを閉じても残ります。</p>
+      </div>
+    </div>
+    <h3>おすすめの順番</h3>
+    <ol class="steps">
+      <li><div><b>なぞり練習</b>で Lv1〜6 を通す。停車中に、指で形を覚えます。</div></li>
+      <li><div>Godot のゲームがあれば、<b>シミュレーター</b>で同じレッスンをもう一度（<a href="#godot">9章</a>）。</div></li>
+      <li><div><b>実車</b>では目標 0.20 G で、音だけを頼りに。Lv1〜3 のような低いGの課題から始めます（<a href="#safety">10章</a>）。</div></li>
+    </ol>
+    <p class="note">判定のしかたは、同じ名前のドリルと同じです。課題ごとの合格条件と直し方は次の章にまとめています。</p>
+  </section>
+
+  <!-- 6 -->
+  <section id="drills">
+    <div class="sec-head">
+      <div class="label"><b>06</b> · Drills</div>
+      <h2>ドリルで自由に練習する</h2>
+    </div>
+    <p>一覧の下半分のドリルは、開いている・いないに関係なく、好きな課題を選んで繰り返せるフリー練習です。1回ごとに自動で判定して上に「○ / ×・回数・一言」を出し、ボウルの下には課題と回数を出し続けます。決まった回数（多くは3回）成功すると「合格 … / 次は …」と出て、次の課題へ進みます。最後の課題に合格すると「全ドリル合格」です。</p>
+    <figure>
+      <div class="shot"><img src="img/learn-drill-brake.png" alt="まっすぐブレーキの1回目が合格した表示" width="1024" height="592" loading="lazy"></div>
+      <figcaption>判定の表示。「○ まっすぐブレーキ 1/3 一定のGから 1.1秒かけて抜けました」。ボウルの下は課題と回数です。</figcaption>
+    </figure>
+
+    <h3>練習の場所</h3>
+    <p>場所によって目標Gが変わります。実センサーとネットワークのときは、一覧の「場所を…に切り替える」で選べます。</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>場所</th><th>いつ</th><th>目標G</th><th>上限</th></tr></thead>
+        <tbody>
+          <tr><td>なぞり練習</td><td>入力モードがなぞり練習のとき</td><td class="num">0.30 G</td><td>なし</td></tr>
+          <tr><td>シミュレーター</td><td>ネットワークの既定。実センサーで選んだとき（Godot 連携）</td><td class="num">0.40 G</td><td>なし</td></tr>
+          <tr><td>実車</td><td>実センサーの既定（安全側）</td><td class="num">0.20 G</td><td class="num">0.25 G</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">実車では、上限 0.25 G を超えた試技は、形がよくても「Gが大きすぎます」として合格になりません。</p>
+
+    <h3>7つの課題</h3>
+    <div class="flow"><span>Gの地図</span><i>→</i><span>一定ホールド</span><i>→</i><span>まっすぐブレーキ</span><i>→</i><span>進入で転がす</span><i>→</i><span>立ち上がりで転がす</span><i>→</i><span>切り返し</span><i>→</i><span>1本を通して</span></div>
+    <p>ドリルやレッスンを始めた直後は、一度Gが 0.12 G 未満に抜けるまで判定しません（Gの地図・一定ホールド・まっすぐブレーキ）。前の課題の続きの操作を、失敗として数えないためです。</p>
+    <div class="drills">
+      <div class="drill">
+        <div class="no">1</div>
+        <div><h3>Gの地図</h3><div class="goal">指示された向き（制動・右旋回・加速・左旋回）へボールを動かす・4回</div></div>
+        <div><dl>
+          <dt>1回</dt><dd>合成Gが目標の 60% を超え、同じ向きに 0.3 秒とどまったら1回と数えます。</dd>
+          <dt>合格</dt><dd>指示された向きから ±26° 以内。答えたら一度中心へ戻します。ボウルの下に「次は「右旋回」へ」のように次の向きが出ます。</dd>
+        </dl></div>
+      </div>
+      <div class="drill">
+        <div class="no">2</div>
+        <div><h3>一定ホールド</h3><div class="goal">目標Gの帯に3秒とどまる</div></div>
+        <div><dl>
+          <dt>合格</dt><dd>帯に 3 秒とどまり、ゆらぎ 0.08 以下。帯を 0.8 秒未満で通り過ぎただけなら数えません（外れても 0.2 秒は待ちます）。</dd>
+          <dt>次の1回</dt><dd>合格の後は、いったんGを 0.12 G 未満まで抜いてから次の1回が始まります。</dd>
+        </dl></div>
+      </div>
+      <div class="drill">
+        <div class="no">3</div>
+        <div><h3>まっすぐブレーキ</h3><div class="goal">まっすぐ止まる。Gを一定に、最後は滑らかに抜く</div></div>
+        <div><dl>
+          <dt>合格</dt><dd>ブレーキ全体が 1.5 秒以上。一定の区間が 0.6 秒以上でゆらぎ 0.10 以下。最後の抜きに 0.25 秒以上かける。止まった瞬間の揺り戻しが 0.06 G 以下。</dd>
+          <dt>数えない</dt><dd>横Gが 0.12 G を超えたブレーキ（コーナー手前のブレーキ）。</dd>
+          <dt>なぞりのコツ</dt><dd>上へなぞって止め、ゆっくり中心へ戻します。指をぱっと離すと「急に抜けた」で不合格になります。</dd>
+        </dl></div>
+      </div>
+      <div class="drill">
+        <div class="no">4</div>
+        <div><h3>進入で転がす</h3><div class="goal">制動から旋回へ、外側の円に沿って転がす</div></div>
+        <div><dl>
+          <dt>合格</dt><dd>コーナーの進入（ブレーキ→旋回）の受け渡しが <b class="bl">円弧</b>。円弧ならチャイムが鳴ります。</dd>
+        </dl></div>
+      </div>
+      <div class="drill">
+        <div class="no">5</div>
+        <div><h3>立ち上がりで転がす</h3><div class="goal">旋回から加速へ、外側の円に沿って転がす</div></div>
+        <div><dl>
+          <dt>合格</dt><dd>コーナーの立ち上がり（旋回→加速）の受け渡しが <b class="bl">円弧</b>。</dd>
+        </dl></div>
+      </div>
+      <div class="drill">
+        <div class="no">6</div>
+        <div><h3>切り返し</h3><div class="goal">S字で左右を、真ん中で止まらずにまたぐ</div></div>
+        <div><dl>
+          <dt>合格</dt><dd>真ん中（横G 0.08 G 未満）にいた時間が 0.4 秒以下で、またぎ全体が 2.5 秒以下。</dd>
+        </dl></div>
+      </div>
+      <div class="drill">
+        <div class="no">7</div>
+        <div><h3>1本を通して</h3><div class="goal">切り返しを含む一続きの走行で、受け渡し4回をすべて円弧に・1回</div></div>
+        <div><dl>
+          <dt>合格</dt><dd>コーナーを続けて走り、受け渡し4回以上がすべて <b class="bl">円弧</b>、滑らかな切り返しが1回以上、平均G抜けが 10% 以下（お手本並み）。デモ走行の1周がちょうどこの条件を満たします。</dd>
+          <dt>やり直し</dt><dd>途中で近道・L字が出たり、切り返しの真ん中で止まったりすると、最初から数え直します。コーナーの間が15秒空いたときも数え直しです。</dd>
+        </dl></div>
+      </div>
+    </div>
+
+    <h3>× が出たときの直し方</h3>
+    <div class="tbl">
+      <div class="fix">
+        <div class="h">一言</div><div class="h">直し方</div>
+        <div>「右旋回」へ動かしました。「制動」はボールが上です</div><div>ボールは体が押される向きへ動きます。制動は上、加速は下、右旋回は左、左旋回は右です。</div>
+        <div>帯から落ちました</div><div>Gが帯の下へ抜けています。もう少しだけ保ったまま3秒待ちます。</div>
+        <div>帯より強くなりました</div><div>Gを足しすぎです。帯の上で止めず、少し戻して帯に乗せます。</div>
+        <div>帯の中で揺れています</div><div>帯には入っています。踏み増し・切り増しを細かく繰り返さず、一定に保ちます。</div>
+        <div>短いブレーキです</div><div>1.5 秒以上かけて止まります。</div>
+        <div>一定に保つ時間が短いです</div><div>強めたGを、抜く前にしばらく同じ強さで保ちます。</div>
+        <div>制動のGが揺れています</div><div>ブレーキの踏み方を変えずに保ちます。</div>
+        <div>最後にGが急に抜けています</div><div>止まる直前にブレーキを少し緩め、0.25 秒以上かけて抜きます。</div>
+        <div>揺り戻し（カックン）があります</div><div>止まる瞬間に体が前後に揺れています。抜きをもう少しゆっくりにします。</div>
+        <div>近道 / L字（G抜け・円弧率つき）</div><div>ブレーキを抜き切ってから曲がっています。少し残したまま舵を足すと、Gがつながります。立ち上がりも、舵を戻しながらアクセルを足していきます。</div>
+        <div>真ん中で止まっています</div><div>切り返しの途中で舵が止まっています。一定のテンポで左右をまたぎます。</div>
+        <div>切り返しに時間がかかっています</div><div>またぎ全体を 2.5 秒以内に収めます。</div>
+        <div>進入がL字（G抜け 95%）。最初からもう一度</div><div>1本を通しての途中で円弧が崩れました。崩れた受け渡しを、進入・立ち上がりのドリルで練習してから戻ります。</div>
+        <div>すべて円弧ですが、平均G抜け …</div><div>形は合っています。受け渡しでGが落ちる量をもう少し減らし、10% 以下を目指します。</div>
+        <div>Gが大きすぎます</div><div>その場所の上限を超えています。形を保ったまま、Gを小さくします。</div>
+      </div>
+    </div>
+    <p class="note">保存されるのはレッスンの進み具合だけです。フリーのドリルの回数と自己ベストは、いまの走行の中だけで消えます。</p>
+  </section>
+
+  <!-- 7 -->
+  <section id="review">
+    <div class="sec-head">
+      <div class="label"><b>07</b> · Review</div>
+      <h2>走行終了と振り返り</h2>
+    </div>
+    <p>「走行終了」を押すと、入力と音を止めて評価を確定し、振り返りを全画面で開きます。「次の走行へ」で閉じると、次の走行が始まります。</p>
+    <figure>
+      <div class="shot"><img src="img/learn-review-demo.png" alt="走行の振り返り。左に点数と集計、右にコーナーカード" width="1024" height="670" loading="lazy"></div>
+      <figcaption>デモ走行の振り返り。右のコーナーカードは右コーナーで、進入も立ち上がりも円弧です。</figcaption>
+    </figure>
+    <div class="zones">
+      <div class="zone">
+        <div class="label">左側</div>
+        <h3>走行のまとめ</h3>
+        <ul>
+          <li>今回の点数と、加速・減速・旋回ごとの評価</li>
+          <li>青・白の秒数、短時間の操作の繰り返し、ワンポイント</li>
+          <li>Gのつながり: 円弧・近道・L字の数、平均のG抜け、一定だったコーナーの数</li>
+          <li>目標の帯の保持率、ドリルの成功数と試技数</li>
+        </ul>
+      </div>
+      <div class="zone">
+        <div class="label">右側</div>
+        <h3>コーナーカード</h3>
+        <ul>
+          <li>◀ ▶ でコーナーをめくります。最初は、直したいところのあるコーナーから開きます。</li>
+          <li>左の G‑G 図: 受け渡しを <b class="bl">青 円弧</b>・<b class="g">黄 近道</b>・<b class="r">赤 L字</b>、旋回中を<b class="gr">緑</b>で描き、理想の円弧を<b class="g">金の破線</b>、G抜けを<b class="r">丸印</b>で示します。</li>
+          <li>右: |G| の流れ、進入・旋回中・立ち上がりの指標（G抜け・円弧率・ゆらぎ）と、直すための一言。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="pair">
+      <figure>
+        <div class="shot"><img src="img/learn-review-trace.png" alt="中心を通ってなぞったコーナーのカード。L字と判定" width="1024" height="670" loading="lazy"></div>
+        <figcaption>なぞり練習で中心を通ったコーナー。進入・立ち上がりとも L字（G抜け 94〜96%）で、赤い線と丸印が中心に集まります。</figcaption>
+      </figure>
+      <figure>
+        <div class="shot"><img src="img/learn-review-ghost.png" alt="L字のコーナーカードに、お手本のゴーストが薄く重なっている" width="1024" height="670" loading="lazy"></div>
+        <figcaption>同じコーナーにお手本のゴーストを重ねたところ。外側の円に沿う形との違いがひと目で分かります。</figcaption>
+      </figure>
+    </div>
+    <h3>ゴースト</h3>
+    <p>カード下の「ゴースト」ボタンで、<b>お手本 → 自己ベスト → なし</b> を切り替えます。どちらもピーク横Gをいま見ているコーナーにそろえて重ねるので、Gの大きさではなく形だけを比べられます。</p>
+    <ul class="plain">
+      <li><b>お手本</b>: デモ走行の右コーナー。左コーナーには左右を反転して重ねます。</li>
+      <li><b>自己ベスト</b>: この走行の同じ向きのコーナーから、円弧が多くG抜けの小さいもの。いま見ているコーナーがベストなら、そう表示して重ねません。</li>
+    </ul>
+    <p class="note">どの走行でも、受け渡しが1回以上あれば「記録と成長」に1件残ります（デモを除く。<a href="#growth">8章</a>）。これとは別に、実センサーの走行は評価 30 秒以上・G変化 2 回以上なら、点数を直近10回まで保存してステージの昇格に使います。デモは別の一時履歴、なぞり練習とネットワークの走行はステージの点数に入りません。</p>
+  </section>
+
+  <!-- 8 -->
+  <section id="growth">
+    <div class="sec-head">
+      <div class="label"><b>08</b> · Growth</div>
+      <h2>記録と成長</h2>
+    </div>
+    <p>「走行終了」のたびに、受け渡しのあった走行を場所ごとに1件ずつ記録します（デモは記録しません）。操作バーの「<b>記録</b>」で「記録と成長」の画面を開くと、上達のようすを週ごとに見られます。</p>
+    <figure>
+      <div class="shot"><img src="img/learn-growth.png" alt="記録と成長の画面。左に円弧の割合の棒グラフと平均G抜けのグラフ、右にレッスンの進み具合と直近の走行" width="1024" height="640" loading="lazy"></div>
+      <figcaption>シミュレーターのタブ。Lv1 はクリア（✓）、Lv2 に挑戦中（▶）。直近の走行は「円弧 6/8・G抜け 25%」と「円弧 0/8・G抜け 67%」です。</figcaption>
+    </figure>
+    <div class="zones">
+      <div class="zone">
+        <div class="label">上</div>
+        <h3>場所のタブ</h3>
+        <p>なぞり練習・シミュレーター・実車を切り替えます。タブには記録の件数が出ます。「閉じる」で走行に戻ります。</p>
+      </div>
+      <div class="zone">
+        <div class="label">左 · Growth</div>
+        <h3>週ごとのグラフ（直近8週）</h3>
+        <ul>
+          <li><b>円弧の割合</b>（棒）: 受け渡しのうち円弧だった割合。高いほどよい。</li>
+          <li><b>平均G抜け</b>（点と線）: 低いほどよい。金の破線が円弧の目安 15%。</li>
+          <li>週は月曜はじまり。走らなかった週は空欄です。</li>
+        </ul>
+      </div>
+      <div class="zone">
+        <div class="label">右 · Lessons / Recent</div>
+        <h3>レッスンと直近の走行</h3>
+        <ul>
+          <li>レッスン Lv1〜6 の進み具合（✓ クリア・▶ 挑戦中）と、クリア数。</li>
+          <li>直近の走行の日時、円弧の数／受け渡しの数、G抜け。</li>
+        </ul>
+      </div>
+    </div>
+    <p>棒が少しずつ伸び、点が破線に近づいていけば、Gを転がせるようになってきた証拠です。記録は端末の中だけに、新しい順に最大300件まで残ります。</p>
+  </section>
+
+  <!-- 9 -->
+  <section id="godot">
+    <div class="sec-head">
+      <div class="label"><b>09</b> · Godot Link</div>
+      <h2>Godot のゲームで走る</h2>
+    </div>
+    <p>Godot のドライブゲーム（Sonnet Drive）で走ったGを、アドオン <code>gflow_link</code> が G FLOW へ送ります。つなぎ方は2つあります。おすすめは、ドリルの開始や走行終了の合図も届く<b>ネットワーク</b>です。</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>つなぎ方</th><th>Godot の起動</th><th>G FLOW の入力モード</th><th>できること</th></tr></thead>
+        <tbody>
+          <tr><td>ネットワーク（エミュレーター）</td><td><code>--gflow-net</code> を付ける</td><td>ネットワーク</td><td>G と合図（ドリル・レッスンの開始、走行終了）</td></tr>
+          <tr><td>ネットワーク（実機のヘッドユニット）</td><td><code>--gflow-udp=&lt;端末のIP&gt;</code> を付ける。PC と端末は同じネットワークに</td><td>ネットワーク</td><td>同上</td></tr>
+          <tr><td>これまでどおり</td><td>引数なし（エミュレーターの加速度センサーへ流す）</td><td>実センサー</td><td>G だけ。エミュレーター（AVD <code>ACxAA</code>）専用</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pair">
+      <figure>
+        <div class="shot"><img src="img/learn-net-wait.png" alt="ネットワーク入力で待ち受け中のG FLOW。ボウルの下にUDP 47474と端末のIPアドレス" width="1024" height="592" loading="lazy"></div>
+        <figcaption>入力モード「ネットワーク」。ボウルの下に「UDP 47474 で待ち受け中 / この端末 …」と IP アドレスが出ます。<code>--gflow-udp=</code> にはこのアドレスを入れます。</figcaption>
+      </figure>
+      <figure>
+        <div class="shot"><img src="img/learn-net-drill.png" alt="ゲームのスタートで一定ホールドのドリルが始まったG FLOW。目標の帯は0.40 G" width="1024" height="592" loading="lazy"></div>
+        <figcaption>練習コースのスタート（GO）で、ゲームからの合図で「ドリル開始（ネットワーク） / 一定ホールド」。場所はシミュレーターなので目標の帯は 0.40 G です。</figcaption>
+      </figure>
+    </div>
+
+    <h3>Sonnet Drive の練習コース</h3>
+    <p>地域「G FLOW PRACTICE」に、ドリルと組になった練習コースが3つあります。ネットワークでつないで走ると、スタートの GO で G FLOW のドリルが始まり、ゴールラインで G FLOW の振り返りが開きます。</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>コース</th><th>形</th><th>ドリル</th><th>周回</th></tr></thead>
+        <tbody>
+          <tr><td>定常円オーバル</td><td>半円2つを直線でつないだ右回りのオーバル</td><td>一定ホールド</td><td class="num">3</td></tr>
+          <tr><td>ヘアピン・クリップ</td><td>長い直線の両端に 180° のヘアピン</td><td>進入で転がす</td><td class="num">3</td></tr>
+          <tr><td>エッセズ・ループ</td><td>左右に振れるS字が4つ続く周回路</td><td>切り返し</td><td class="num">2</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pair">
+      <figure>
+        <div class="shot"><img src="img/gd-skidpad.jpg" alt="定常円オーバルのコーナーを走る赤い車" width="1024" height="576" loading="lazy"></div>
+        <figcaption>定常円オーバル。長いコーナーで、Gを帯の中に保ち続けます。</figcaption>
+      </figure>
+      <figure>
+        <div class="shot"><img src="img/gd-hairpin.jpg" alt="ヘアピン・クリップの直線を走る赤い車。右上の地図がペーパークリップ形" width="1024" height="576" loading="lazy"></div>
+        <figcaption>ヘアピン・クリップ（右上の地図がクリップ形）。直線の終わりのブレーキから、ヘアピンへGを転がします。</figcaption>
+      </figure>
+    </div>
+    <ol class="steps">
+      <li><div>G FLOW の入力モードを「ネットワーク」にする。</div></li>
+      <li><div>Godot のゲームを <code>--gflow-net</code>（エミュレーター）か <code>--gflow-udp=&lt;端末のIP&gt;</code>（実機）を付けて起動し、練習コースを選ぶ。</div></li>
+      <li><div>GO でドリルが始まる。走り終えると振り返りが開くので、コーナーカードで見直す。</div></li>
+    </ol>
+    <p class="note">合図が届いたかは確かめていないので、ドリルが始まらないときは G FLOW の「ドリル」から選んでください。UDP は暗号化していないので、信頼できるネットワークで使います（実機での受信はまだ試していません）。ゲームのGは 0.5 G を超えやすく、ボウルからはみ出すことがあります。準備と設定は <a href="godot-link.md">godot-link.md</a> と <a href="lessons-network.md">lessons-network.md</a> を見てください。</p>
+  </section>
+
+  <!-- 10 -->
+  <section id="safety">
+    <div class="sec-head">
+      <div class="label"><b>10</b> · Safety</div>
+      <h2>安全のために</h2>
+    </div>
+    <div class="warn">
+      <h3>実車では、音で走り、画面は停車中に</h3>
+      <ul class="plain">
+        <li><b>走行中は音だけを使います。</b>帯の表示、ドリルの一言、振り返りは、停車してから見てください。</li>
+        <li><b>高いGを追いかけないでください。</b>G FLOW はGの大きさでは点を上げません。実車のドリルは目標 0.20 G・上限 0.25 G で、それより強い走りは合格になりません。</li>
+        <li><b>なぞり練習は停車中に。</b>アプリは車速で操作を止めないので、使う人が守ってください。</li>
+        <li><b>道路状況と交通ルールを最優先に。</b>判定や音より、周りの安全を優先します。</li>
+        <li>端末は水平に、上端を進行方向に向けてしっかり固定し、水平補正は停車中に行います。</li>
+      </ul>
+    </div>
+    <p class="note">G FLOW の評価は i-DM の公開技術を参考にした独自のもので、純正 i-DM の再現ではありません。判定の数値は仮置きで、路面の傾きや取付角度の影響も受けます。</p>
+  </section>
+
+  <footer>
+    <span>G FLOW 遊び方ガイド · jp.yogilab.marug</span>
+    <span>スクリーンショット: AAOSエミュレーター（デモ走行・なぞり練習）</span>
+  </footer>
+</div>
+</body>
+</html>

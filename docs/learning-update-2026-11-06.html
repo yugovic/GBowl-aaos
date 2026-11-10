@@ -1,0 +1,671 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>G FLOW 学びのモード</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a design brief in the app's own cockpit palette. One reading column; diagrams and the touch demo break out to full width. Single dark look, matching G FLOW. */
+:root {
+  --bg: #070a0d;
+  --panel: #11171c;
+  --panel-2: #161e24;
+  --line: #2b343a;
+  --ink: #f0f3ed;
+  --muted: #97a5aa;
+  --lime: #bef264;
+  --gold: #ffbb63;
+  --blue: #66b9ff;
+  --mild: #6cdb9d;
+  --warn: #ff6a6a;
+  --f-display: "Chakra Petch", "Zen Kaku Gothic New", system-ui, sans-serif;
+  --f-body: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--f-body); font-size: 15px; line-height: 1.8;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 72px;
+}
+.wrap { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 72px; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; line-height: 1.3; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.1rem, 5.5vw, 3.2rem); font-weight: 700; }
+h2 { font-size: 1.55rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0; max-width: 68ch; }
+a { color: var(--lime); }
+:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+code, .mono { font-family: var(--f-mono); font-size: .86em; }
+b.hl { color: var(--lime); font-weight: 700; }
+.label { font-family: var(--f-mono); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+section { display: flex; flex-direction: column; gap: 20px; }
+.sec-head { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 18px; }
+.muted { color: var(--muted); }
+.small { font-size: .86rem; }
+
+/* Hero + summary */
+.hero { display: flex; flex-direction: column; gap: 16px; }
+.summary { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+.summary ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+.summary li::marker { color: var(--lime); }
+
+/* Concept cards */
+.concepts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.concept { border: 1px solid var(--line); border-radius: 4px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.concept .eq { font-family: var(--f-mono); font-size: .82rem; color: var(--lime); }
+
+/* G-G comparison diagrams */
+.gg-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.gg { border: 1px solid var(--line); border-radius: 4px; padding: 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.gg svg { width: 100%; height: auto; display: block; }
+.gg .verdict { font-family: var(--f-display); font-weight: 600; }
+.gg.bad .verdict { color: var(--warn); }
+.gg.mid .verdict { color: var(--gold); }
+.gg.good .verdict { color: var(--lime); }
+.gg p { font-size: .84rem; color: var(--muted); }
+
+/* Demo */
+.demo { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 24px; align-items: start; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 20px; }
+.demo canvas { width: 100%; max-width: 380px; aspect-ratio: 1; display: block; touch-action: none; cursor: grab; border-radius: 50%; }
+.demo canvas:active { cursor: grabbing; }
+.demo-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.meters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.meter { background: var(--bg); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.meter .v { font-family: var(--f-display); font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.meter .v small { font-size: .8rem; color: var(--muted); font-weight: 500; }
+.lamp { display: inline-flex; align-items: center; gap: 8px; font-family: var(--f-display); font-weight: 600; }
+.lamp i { width: 12px; height: 12px; border-radius: 50%; background: var(--c, var(--muted)); box-shadow: 0 0 8px var(--c, transparent); }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font-family: var(--f-body); font-size: .9rem; font-weight: 700; color: var(--ink); background: var(--panel-2); border: 1px solid var(--line); border-radius: 3px; padding: 8px 14px; cursor: pointer; }
+button:hover { border-color: var(--muted); }
+button.primary { background: var(--lime); color: #10200c; border-color: var(--lime); }
+.keys { font-size: .8rem; color: var(--muted); }
+
+/* Tables */
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 4px; }
+table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--f-mono); font-weight: 400; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); background: var(--panel); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.k { white-space: nowrap; font-weight: 700; }
+td.num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--lime); }
+.chip { display: inline-block; font-family: var(--f-mono); font-size: .72rem; border-radius: 3px; padding: 1px 7px; border: 1px solid var(--line); white-space: nowrap; }
+.chip.have { color: var(--lime); border-color: color-mix(in srgb, var(--lime) 50%, transparent); }
+.chip.part { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 50%, transparent); }
+.chip.none { color: var(--muted); }
+.dots { font-family: var(--f-mono); letter-spacing: .1em; color: var(--lime); white-space: nowrap; }
+.dots .off { color: var(--line); }
+
+/* Idea groups */
+.pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.pillar { border-top: 2px solid var(--lime); background: var(--panel); border-radius: 0 0 4px 4px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.pillar ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; font-size: .88rem; }
+.pillar li::marker { color: var(--muted); }
+
+/* Ladder */
+.ladder { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.rung { border: 1px solid var(--line); border-radius: 4px; padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.rung .where { font-family: var(--f-mono); font-size: .75rem; color: var(--gold); }
+.rung ul { margin: 0; padding-left: 1.1em; font-size: .88rem; display: flex; flex-direction: column; gap: 4px; }
+
+/* Levels */
+ol.levels { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+ol.levels li { background: var(--bg); display: grid; grid-template-columns: 4.2rem minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; padding: 12px 16px; align-items: baseline; }
+ol.levels .lv { font-family: var(--f-display); font-weight: 700; color: var(--lime); }
+ol.levels .goal { font-weight: 700; }
+ol.levels .pass { font-size: .85rem; color: var(--muted); }
+
+/* Phases */
+.phases { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.phase { border: 1px solid var(--line); border-radius: 4px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.phase.rec { border-color: var(--lime); }
+.phase .tag { font-family: var(--f-mono); font-size: .72rem; color: var(--bg); background: var(--lime); border-radius: 3px; padding: 1px 8px; align-self: flex-start; }
+.phase ul { margin: 0; padding-left: 1.1em; font-size: .88rem; display: flex; flex-direction: column; gap: 4px; }
+
+.note { font-size: .86rem; color: var(--muted); border-left: 2px solid var(--gold); padding-left: 12px; }
+.decide { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.q { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.q b { font-family: var(--f-display); }
+.q p { font-size: .85rem; color: var(--muted); }
+
+footer { color: var(--muted); font-size: .8rem; border-top: 1px solid var(--line); padding-top: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+@media (max-width: 720px) {
+  .demo { grid-template-columns: 1fr; }
+  .demo canvas { margin: 0 auto; }
+  ol.levels li { grid-template-columns: 3.4rem minmax(0, 1fr); }
+  ol.levels .pass { grid-column: 2; }
+}
+@media (max-width: 520px) {
+  body { padding-block: 24px 48px; }
+  .wrap { gap: 56px; }
+  td.k { white-space: normal; }
+}
+</style>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="label">G FLOW · 教育アップデート検討 · 2026-11-06</div>
+    <h1>G FLOW 学びのモード</h1>
+    <p>「Gを一定に保つ」「Gを転がす」という2つの感覚を、遊びながら身につけられるようにするための整理です。いまのG FLOWにあるもの、足りないもの、測り方、機能の候補、練習の場と段取り、進め方の順で並べています。</p>
+    <div class="summary">
+      <div class="label">要旨</div>
+      <ul>
+        <li>今のG FLOWは<b class="hl">「Gの大きさ」をその瞬間ごとに</b>見ています。教育に必要なのは、<b class="hl">Gの向きの変化と、その途中でGが抜けていないか</b>を見ることです。</li>
+        <li>「転がす」は、Gの大きさを保ったまま向きだけを変えることと定義します。<b class="hl">G抜けの深さ・円弧率・向きの変わり方</b>の3つで、横Gと前後Gだけから採点できます。</li>
+        <li>機能は「わかる・感じる・練習する・振り返る」の4つに分けました。練習の場は<b class="hl">タッチ（停車中）→ Godot（高G・反復）→ 実車（低G・音だけ）</b>の順に段階を踏みます。</li>
+        <li>おすすめは<b class="hl">「測る」から先に作ること</b>です。転がしの計測、コーナーごとの振り返りカード、デモ走行の字幕、なぞり練習を最初にまとめて作ります。ドリルやゴースト表示は、その計測の上に載せます。</li>
+      </ul>
+    </div>
+  </header>
+
+  <section>
+    <div class="sec-head">
+      <div class="label">01 · What to learn</div>
+      <h2>身につけたい2つの感覚</h2>
+    </div>
+    <div class="concepts">
+      <div class="concept">
+        <h3>Gを一定に保つ</h3>
+        <p>コーナーの最中やブレーキの最中に、Gの<b class="hl">大きさ</b>を目標の帯に収め続けることです。ボウルでは、ボールが金色のリング上の一点に静かに止まって見えます。同乗者の体が揺れず、タイヤの負担も読みやすくなります。</p>
+        <div class="eq">|G| = √(横G² + 前後G²) が目標 ± 0.03 G に入っている時間</div>
+      </div>
+      <div class="concept">
+        <h3>Gを転がす</h3>
+        <p>ブレーキのGを、抜かずにそのまま旋回のGへ受け渡すことです。大きさは保ったまま<b class="hl">向きだけを回す</b>ので、ボールはリングに沿って転がります。旋回から加速へ移るときも同じです。いわゆるトレイルブレーキングで、摩擦円の縁をなぞる運転です。</p>
+        <div class="eq">|G| を保ったまま、向き θ = atan2(横G, −前後G) を滑らかに回す</div>
+      </div>
+    </div>
+
+    <p>右コーナーへの進入を、上から見たボウルで比べると違いがはっきりします。ボールは慣性の方向へ動くので、ブレーキでは上、右旋回では左に寄ります。下の線は時間ごとの |G| です。</p>
+    <div class="gg-row">
+      <div class="gg bad">
+        <svg viewBox="0 0 200 250" role="img" aria-label="L字の軌跡。ボールがいったん中心に戻ってから左へ出る。|G|は途中でゼロまで落ちる">
+          <circle cx="100" cy="100" r="88" fill="#0b1014" stroke="#2b343a"/>
+          <circle cx="100" cy="100" r="53" fill="none" stroke="#ffbb63" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <line x1="12" y1="100" x2="188" y2="100" stroke="#1d252a"/><line x1="100" y1="12" x2="100" y2="188" stroke="#1d252a"/>
+          <text x="100" y="24" fill="#97a5aa" font-size="9" text-anchor="middle">制動</text>
+          <text x="20" y="96" fill="#97a5aa" font-size="9">右旋回</text>
+          <path d="M100,47 L100,100 L47,100" fill="none" stroke="#ff6a6a" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="100" cy="100" r="5" fill="#ff6a6a"/>
+          <circle cx="100" cy="47" r="4" fill="#f0f3ed"/><circle cx="47" cy="100" r="4" fill="#f0f3ed"/>
+          <rect x="10" y="200" width="180" height="40" fill="#0b1014" stroke="#2b343a"/>
+          <line x1="10" y1="208" x2="190" y2="208" stroke="#ffbb63" stroke-dasharray="3 3" stroke-width="1"/>
+          <path d="M14,208 L70,208 L95,236 L110,236 L130,208 L186,208" fill="none" stroke="#ff6a6a" stroke-width="2"/>
+          <text x="186" y="198" fill="#97a5aa" font-size="8" text-anchor="end">|G|</text>
+        </svg>
+        <div class="verdict">L字 — G抜け大</div>
+        <p>ブレーキを離してからハンドルを切っています。いったん |G| がゼロに戻り、車の姿勢が揺り戻されます。初心者に一番多い形です。</p>
+      </div>
+      <div class="gg mid">
+        <svg viewBox="0 0 200 250" role="img" aria-label="近道の軌跡。ボールが弦をまっすぐ横切る。|G|は途中で約3割落ちる">
+          <circle cx="100" cy="100" r="88" fill="#0b1014" stroke="#2b343a"/>
+          <circle cx="100" cy="100" r="53" fill="none" stroke="#ffbb63" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <line x1="12" y1="100" x2="188" y2="100" stroke="#1d252a"/><line x1="100" y1="12" x2="100" y2="188" stroke="#1d252a"/>
+          <text x="100" y="24" fill="#97a5aa" font-size="9" text-anchor="middle">制動</text>
+          <text x="20" y="96" fill="#97a5aa" font-size="9">右旋回</text>
+          <path d="M100,47 L47,100" fill="none" stroke="#ffbb63" stroke-width="3"/>
+          <circle cx="73.5" cy="73.5" r="4" fill="#ffbb63"/>
+          <circle cx="100" cy="47" r="4" fill="#f0f3ed"/><circle cx="47" cy="100" r="4" fill="#f0f3ed"/>
+          <rect x="10" y="200" width="180" height="40" fill="#0b1014" stroke="#2b343a"/>
+          <line x1="10" y1="208" x2="190" y2="208" stroke="#ffbb63" stroke-dasharray="3 3" stroke-width="1"/>
+          <path d="M14,208 L70,208 Q100,226 130,208 L186,208" fill="none" stroke="#ffbb63" stroke-width="2"/>
+        </svg>
+        <div class="verdict">近道 — G抜け中</div>
+        <p>ブレーキを抜くのとハンドルを切るのは重なっていますが、直線的に受け渡しています。90°の受け渡しなら途中で |G| が約29%落ちます。</p>
+      </div>
+      <div class="gg good">
+        <svg viewBox="0 0 200 250" role="img" aria-label="円弧の軌跡。ボールがリングに沿って転がる。|G|は一定">
+          <circle cx="100" cy="100" r="88" fill="#0b1014" stroke="#2b343a"/>
+          <circle cx="100" cy="100" r="53" fill="none" stroke="#ffbb63" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <line x1="12" y1="100" x2="188" y2="100" stroke="#1d252a"/><line x1="100" y1="12" x2="100" y2="188" stroke="#1d252a"/>
+          <text x="100" y="24" fill="#97a5aa" font-size="9" text-anchor="middle">制動</text>
+          <text x="20" y="96" fill="#97a5aa" font-size="9">右旋回</text>
+          <path d="M100,47 A53,53 0 0 0 47,100" fill="none" stroke="#bef264" stroke-width="3"/>
+          <circle cx="100" cy="47" r="4" fill="#f0f3ed"/><circle cx="47" cy="100" r="4" fill="#f0f3ed"/>
+          <rect x="10" y="200" width="180" height="40" fill="#0b1014" stroke="#2b343a"/>
+          <line x1="10" y1="208" x2="190" y2="208" stroke="#ffbb63" stroke-dasharray="3 3" stroke-width="1"/>
+          <path d="M14,208 L186,208" fill="none" stroke="#bef264" stroke-width="2"/>
+        </svg>
+        <div class="verdict">円弧 — 転がっている</div>
+        <p>ブレーキを抜く速さとハンドルを切る速さが釣り合い、|G| が保たれたまま向きだけが回ります。これが「転がす」です。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="label">02 · Try it</div>
+      <h2>なぞって転がしてみる</h2>
+    </div>
+    <p>ボウルの中を指（マウス）で押さえて動かすと、ボールが少し遅れてついてきます。金色の帯（0.30 ± 0.03 G）に沿って、上（制動）から左（右旋回）へ転がしてみてください。指を離すとGはゼロに戻ります。走行中にボールがリングを外れたり中心へ落ちたりするのが、まさに「G抜け」です。このデモは、停車中に使う「なぞり練習」の試作でもあります。</p>
+    <div class="demo">
+      <canvas id="bowl" width="760" height="760" tabindex="0" aria-label="Gボウル。ドラッグまたは矢印キーでボールを動かす"></canvas>
+      <div class="demo-side">
+        <div class="lamp" id="lamp" style="--c: var(--muted)"><i></i><span id="lampText">待機中</span></div>
+        <div class="meters">
+          <div class="meter"><span class="label">合成G</span><span class="v" id="mG">0.00<small> G</small></span></div>
+          <div class="meter"><span class="label">帯の中</span><span class="v" id="mBand">—<small> %</small></span></div>
+          <div class="meter"><span class="label">G抜け</span><span class="v" id="mDip">0<small> 回</small></span></div>
+        </div>
+        <p class="small muted" id="hint">金色の帯に乗せて、帯から外れないように回してみてください。</p>
+        <div class="btns">
+          <button class="primary" id="btnDemo" type="button">お手本を再生</button>
+          <button id="btnLshape" type="button">L字の例</button>
+          <button id="btnReset" type="button">リセット</button>
+        </div>
+        <p class="keys">キーボード: 矢印キーで向き（↑制動 ←右旋回 →左旋回 ↓加速）、離すとゼロへ。</p>
+        <p class="note">「帯の中」は、Gが0.12 Gを超えている時間のうち、帯に入っていた割合です。「G抜け」は、帯に乗った後に |G| が0.18 G未満まで落ちて、1.2秒以内に帯へ戻った回数です。どちらも提案する指標を簡略化したものです。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="label">03 · Gap</div>
+      <h2>いまのG FLOWにあるもの・足りないもの</h2>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>要素</th><th>現状</th><th>中身</th><th>教育で足したいこと</th></tr></thead>
+        <tbody>
+          <tr><td class="k">一定Gの検出</td><td><span class="chip have">あり</span></td><td>DriveCoach: 軸Gが0.12 G以上で躍度が小さい状態を0.8秒保つと青</td><td>目標の帯を見せる。帯に何秒いたかを数える</td></tr>
+          <tr><td class="k">おだんご</td><td><span class="chip have">あり</span></td><td>ScoreEngine: 横Gが0.18 G超の区間で、0.30 G付近を一定に保てたら獲得</td><td>「進入の受け渡し」まで含めて1つのコーナーとして評価する</td></tr>
+          <tr><td class="k">G変化の滑らかさ</td><td><span class="chip part">一部</span></td><td>揺れモデルで白を判定。G の大きさの変化率で加点</td><td>向きの変化（転がし）を見ていない。L字と円弧を区別できない</td></tr>
+          <tr><td class="k">G抜け</td><td><span class="chip none">なし</span></td><td>—</td><td>受け渡しの途中で |G| がどれだけ落ちたかを測る</td></tr>
+          <tr><td class="k">音</td><td><span class="chip part">一部</span></td><td>|G| → ピッチと音量、青で澄んだ音、白で濁り</td><td>向きをステレオの左右に割り当てる。G抜けが「音の谷」として耳で分かるようにする</td></tr>
+          <tr><td class="k">振り返り</td><td><span class="chip part">一部</span></td><td>走行終了で点数と、加速・減速・旋回ごとの評価</td><td>コーナーごとの G‑G 図、理想の円弧との比較、一言アドバイス</td></tr>
+          <tr><td class="k">お手本</td><td><span class="chip part">一部</span></td><td>34秒のデモ走行（トレイルブレーキ区間あり）</td><td>いま何をしているかの字幕、自分の軌跡に重ねるゴースト表示</td></tr>
+          <tr><td class="k">練習の段取り</td><td><span class="chip none">なし</span></td><td>ステージは平均点で上がるだけ</td><td>課題（ドリル）と合格条件、段階的なカリキュラム</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="label">04 · Measure</div>
+      <h2>測り方 — 横Gと前後Gだけで採点する</h2>
+    </div>
+    <p>車速もペダル信号もない前提で、今と同じ入力（GSample）から計算できる指標に絞ります。数値の目安は仮置きです。Godot 連携で AI に同じコーナーを何度も走らせれば、同じ条件のデータで閾値を詰められます。</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>指標</th><th>見るもの</th><th>計算</th><th>目安（仮）</th></tr></thead>
+        <tbody>
+          <tr><td class="k">帯の保持率</td><td>一定</td><td>|G| ≥ 0.12 G の時間のうち、目標 ± 0.03 G に入っていた割合</td><td class="num">≥ 70%</td></tr>
+          <tr><td class="k">ゆらぎ</td><td>一定</td><td>保持区間（1.5秒以上）の |G| の変動係数 σ/μ</td><td class="num">≤ 0.08</td></tr>
+          <tr><td class="k">G抜けの深さ</td><td>転がし</td><td>受け渡し区間の 1 − min|G| ÷ (入口と出口の|G|の平均)</td><td class="num">≤ 0.15</td></tr>
+          <tr><td class="k">円弧率</td><td>転がし</td><td>受け渡し区間で、入口と出口をつなぐ円弧から ±15% 以内にいたサンプルの割合</td><td class="num">≥ 75%</td></tr>
+          <tr><td class="k">回し方</td><td>転がし</td><td>向き θ の角速度の変動（急に回って止まる、を検出）</td><td class="num">σ(dθ/dt) 小</td></tr>
+          <tr><td class="k">重なり時間</td><td>転がし</td><td>|前後G| と |横G| が両方 0.08 G を超えていた時間</td><td class="num">0.4–1.5 s</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><b>コーナーの切り出し:</b> 前後Gが −0.10 G を下回ったら「制動開始」、横Gが最大になる点を「頂点」、横Gが 0.10 G を下回るか前後Gが +0.10 G を上回ったら「脱出」とします。制動から頂点までを「進入の受け渡し」、頂点から脱出までを「立ち上がりの受け渡し」として、上の指標を区間ごとに出します。ScoreEngine がすでに横Gでコーナーを判定しているので、それを前後に広げる形になります。</p>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="label">05 · Ideas</div>
+      <h2>機能の候補 — わかる・感じる・練習する・振り返る</h2>
+    </div>
+    <div class="pillars">
+      <div class="pillar">
+        <h3>わかる</h3>
+        <p class="small muted">停車中・机上で、概念を理解する</p>
+        <ul>
+          <li><b>Gの地図</b>: 制動・旋回・加速がボウルのどこに出るかを、図とアニメーションで説明する</li>
+          <li><b>デモ走行の字幕</b>: 「いまブレーキを残したまま曲がり始めています」のように、お手本の各場面を言葉で示す</li>
+          <li><b>なぞり練習</b>: 上のデモのように、タッチでボールを転がしてL字と円弧の違いを手で覚える</li>
+        </ul>
+      </div>
+      <div class="pillar">
+        <h3>感じる</h3>
+        <p class="small muted">走行中に、目を使わずに分かる</p>
+        <ul>
+          <li><b>目標の帯</b>: 金色のリングを幅のある帯にして、乗っている間は帯が光る</li>
+          <li><b>向きを音の左右に</b>: 横Gで音を左右へ振る。転がすと音像が滑らかに回る</li>
+          <li><b>G抜けを音の谷に</b>: |G| が落ちると音量が沈むので、耳で「抜けた」と分かる</li>
+          <li><b>転がし成功のチャイム</b>: 受け渡しが円弧になったときだけ、短い音を1回鳴らす</li>
+        </ul>
+      </div>
+      <div class="pillar">
+        <h3>練習する</h3>
+        <p class="small muted">課題と合格条件をはっきりさせる</p>
+        <ul>
+          <li><b>一定ホールド</b>: 0.30 G（実車は0.20 G）を3秒保つ</li>
+          <li><b>まっすぐブレーキ</b>: 制動Gを一定にし、止まる直前にGを抜く（カックンをなくす）</li>
+          <li><b>進入で転がす</b>: 制動 → 旋回をG抜け15%以内でつなぐ</li>
+          <li><b>立ち上がりで転がす</b>: 旋回 → 加速を同じ条件でつなぐ</li>
+          <li><b>切り返し</b>: S字で左右を一定のテンポでまたぐ</li>
+        </ul>
+      </div>
+      <div class="pillar">
+        <h3>振り返る</h3>
+        <p class="small muted">停車後に、1コーナーずつ見直す</p>
+        <ul>
+          <li><b>コーナーカード</b>: 進入〜脱出の G‑G 図に理想の円弧を重ね、G抜けの場所に印を付けて一言添える</li>
+          <li><b>ゴースト</b>: お手本または自己ベストの軌跡を薄く重ねる</li>
+          <li><b>成長グラフ</b>: G抜けの深さと円弧率の推移を、週ごとに見せる</li>
+          <li><b>G絵カード</b>: 1ドライブの軌跡を1枚に重ね描き（既存の提案③）</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tbl">
+      <table>
+        <thead><tr><th>候補</th><th>学びへの効き</th><th>作る手間</th><th>実車で使えるか</th><th>前提</th></tr></thead>
+        <tbody>
+          <tr><td class="k">転がしの計測</td><td class="dots">●●●</td><td class="dots">●●<span class="off">●</span></td><td>使える（裏で計算）</td><td>— すべての土台</td></tr>
+          <tr><td class="k">コーナーカード</td><td class="dots">●●●</td><td class="dots">●●<span class="off">●</span></td><td>停車中に見る</td><td>転がしの計測</td></tr>
+          <tr><td class="k">なぞり練習</td><td class="dots">●●<span class="off">●</span></td><td class="dots">●<span class="off">●●</span></td><td>停車中のみ</td><td>なし</td></tr>
+          <tr><td class="k">デモ走行の字幕</td><td class="dots">●●<span class="off">●</span></td><td class="dots">●<span class="off">●●</span></td><td>デモのみ</td><td>なし</td></tr>
+          <tr><td class="k">音の左右・谷・チャイム</td><td class="dots">●●●</td><td class="dots">●●<span class="off">●</span></td><td>◎ 目を使わない</td><td>実車スピーカーでの確認</td></tr>
+          <tr><td class="k">目標の帯</td><td class="dots">●●<span class="off">●</span></td><td class="dots">●<span class="off">●●</span></td><td>注視は避けたい</td><td>なし</td></tr>
+          <tr><td class="k">ドリルモード</td><td class="dots">●●●</td><td class="dots">●●●</td><td>低Gの課題のみ</td><td>転がしの計測</td></tr>
+          <tr><td class="k">ゴースト表示</td><td class="dots">●●<span class="off">●</span></td><td class="dots">●●<span class="off">●</span></td><td>停車中に見る</td><td>コーナーの切り出し</td></tr>
+          <tr><td class="k">成長グラフ</td><td class="dots">●<span class="off">●●</span></td><td class="dots">●<span class="off">●●</span></td><td>停車中に見る</td><td>指標の保存</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="label">06 · Where to practice</div>
+      <h2>練習の場 — タッチ → Godot → 実車</h2>
+    </div>
+    <p>「転がす」感覚は、実車で高いGを出して覚えるものではありません。高いGや失敗の繰り返しはシミュレーターで受け止め、実車では低いGで確かめるだけにします。</p>
+    <div class="ladder">
+      <div class="rung">
+        <span class="where">STEP A · 停車中 / 机上</span>
+        <h3>手で覚える</h3>
+        <ul>
+          <li>なぞり練習で、L字・近道・円弧の違いを体験する</li>
+          <li>デモ走行の字幕つき再生で、場面と軌跡を結びつける</li>
+          <li>目標Gの制限なし（画面の中だけ）</li>
+        </ul>
+      </div>
+      <div class="rung">
+        <span class="where">STEP B · Godot（gflow_link）</span>
+        <h3>体で反復する</h3>
+        <ul>
+          <li>Sonnet Drive に練習コースを足す: 定常円、単独のヘアピン、S字、ブレーキングゾーン</li>
+          <li>ハンコンとペダルで、0.3〜0.6 G の受け渡しを何度でも試す</li>
+          <li>G FLOW は今の仕組みのまま評価する（Godot 側から開始の合図を送れないため、コーナーは自動で切り出す）</li>
+        </ul>
+      </div>
+      <div class="rung">
+        <span class="where">STEP C · 実車（低G・音だけ）</span>
+        <h3>日常で確かめる</h3>
+        <ul>
+          <li>目標は0.15〜0.25 G。帯もこの範囲に下げる</li>
+          <li>走行中は音だけ。カードや詳しい表示は停車中に</li>
+          <li>交差点の右左折やランプウェイなど、普段の運転の中で</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">G FLOW の評価は、Gの大きさだけでは減点しません。実車で高いGを出しても点は上がらない設計を守り、練習モードでも目標を超えたGはほめないようにします。ドリルの合格条件は、実車モードでは0.25 G以下でしか満たせないようにします。</p>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="label">07 · Curriculum</div>
+      <h2>学びの段取り（案）</h2>
+    </div>
+    <p>今の STAGE 1〜3（平均点で昇格）とは別に、課題をクリアして進む「レッスン」を置く案です。レッスンは実車とシミュレーターで目標Gを変えます。</p>
+    <ol class="levels">
+      <li><span class="lv">Lv 1</span><span class="goal">Gの地図を読む</span><span class="pass">なぞり練習で、制動・右旋回・左旋回・加速の4方向へ指示どおり動かせる</span></li>
+      <li><span class="lv">Lv 2</span><span class="goal">一定に保つ</span><span class="pass">目標Gの帯に3秒、ゆらぎ0.08以下で3回（実車0.20 G / Godot 0.40 G）</span></li>
+      <li><span class="lv">Lv 3</span><span class="goal">まっすぐブレーキ</span><span class="pass">制動Gを一定に保ち、止まる直前にGを滑らかに抜く。最後の躍度が基準以下</span></li>
+      <li><span class="lv">Lv 4</span><span class="goal">進入で転がす</span><span class="pass">制動から旋回まで、G抜けの深さ0.15以下・円弧率75%以上を5コーナー</span></li>
+      <li><span class="lv">Lv 5</span><span class="goal">立ち上がりで転がす</span><span class="pass">旋回から加速まで同じ条件で5コーナー</span></li>
+      <li><span class="lv">Lv 6</span><span class="goal">1本を通して</span><span class="pass">S字を含むひとまとまりの走行で、すべての受け渡しが円弧。お手本のゴーストと比べて差が小さい</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="label">08 · Plan</div>
+      <h2>進め方のおすすめ</h2>
+    </div>
+    <p>すべての機能が「転がしを測れること」に乗っているので、計測を最初に作り、その結果がすぐ目に見える振り返りカードと組にします。字幕となぞり練習は計測に依存せず小さいので、同じ段で入れて「わかる」の入口をそろえます。</p>
+    <div class="phases">
+      <div class="phase rec">
+        <span class="tag">おすすめ · Phase 1</span>
+        <h3>測って見せる</h3>
+        <ul>
+          <li>コーナーの切り出しと、転がし・一定の指標（DriveCoach と並ぶ新クラス）</li>
+          <li>走行終了の振り返りにコーナーカード（G‑G 図＋理想円弧＋G抜け印）</li>
+          <li>デモ走行の字幕</li>
+          <li>なぞり練習（停車中のみ表示）</li>
+          <li>JVM テスト: L字・近道・円弧の合成波形で指標が並ぶこと</li>
+        </ul>
+      </div>
+      <div class="phase">
+        <span class="tag">Phase 2</span>
+        <h3>走りながら育てる</h3>
+        <ul>
+          <li>音の左右・谷・転がし成功のチャイム</li>
+          <li>目標の帯の表示</li>
+          <li>ドリルモード（課題選択 → 自動判定 → 次へ）</li>
+          <li>ゴースト表示</li>
+        </ul>
+      </div>
+      <div class="phase">
+        <span class="tag">Phase 3</span>
+        <h3>練習の場を広げる</h3>
+        <ul>
+          <li>Sonnet Drive に練習コース（定常円・ヘアピン・S字）</li>
+          <li>レッスン Lv1〜6 と進み具合の保存、成長グラフ</li>
+          <li>G FLOW にネットワーク入力。実機のヘッドユニットでも Godot とつなげ、ドリルの開始合図も送れるようにする</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="label">09 · Decide</div>
+      <h2>決めておきたいこと</h2>
+    </div>
+    <div class="decide">
+      <div class="q"><b>誰に教えるか</b><p>一般のドライバー（同乗者にやさしい運転）、教習・社内研修、走りが好きな人。どれを主にするかで、目標Gと言葉づかいが変わります。</p></div>
+      <div class="q"><b>実車をどこまで想定するか</b><p>シミュレーターでの練習を中心にするか、実車での確認まで作り込むか。実車まで作るなら、音の機能を先に作る必要があります。</p></div>
+      <div class="q"><b>Godot 側にも手を入れるか</b><p>練習コースや指示の表示を Sonnet Drive 側に作るか、G FLOW だけで完結させるか。</p></div>
+      <div class="q"><b>呼び名</b><p>「転がす」をそのまま使うか、旧称にちなんで「まる」と呼ぶか。画面やイベントの名前（例: 「まる獲得」）に効きます。</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>G FLOW · 教育アップデート検討</span>
+    <span>関連: PROPOSAL.md（提案①まるさ評価・③G絵カード・⑤ゴースト）、docs/idm-coaching.md、docs/godot-link.md</span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const cv = document.getElementById('bowl');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, C = W / 2, R = W * 0.46;      // R = 0.50 G
+  const TARGET = 0.30, BAND = 0.03;
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const col = { line: css('--line'), ink: css('--ink'), muted: css('--muted'), lime: css('--lime'), gold: css('--gold'), warn: css('--warn'), blue: css('--blue'), mild: css('--mild') };
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let target = { x: 0, y: 0 };     // G (x: 右旋回でボール左＝画面 −x, y: 制動で上＝画面 −y)
+  let ball = { x: 0, y: 0 };
+  let trail = [];
+  let activeT = 0, bandT = 0, dips = 0;
+  let wasInBandFor = 0, dipAt = -1;
+  let dragging = false, script = null, scriptT = 0;
+  let keys = new Set();
+  let last = performance.now();
+
+  const toScreen = g => ({ x: C + g.x / 0.5 * R, y: C + g.y / 0.5 * R });
+  const toG = (px, py) => {
+    let x = (px - C) / R * 0.5, y = (py - C) / R * 0.5;
+    const m = Math.hypot(x, y);
+    if (m > 0.5) { x *= 0.5 / m; y *= 0.5 / m; }
+    return { x, y };
+  };
+
+  function pointerG(e) {
+    const r = cv.getBoundingClientRect();
+    return toG((e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * W);
+  }
+  cv.addEventListener('pointerdown', e => { dragging = true; script = null; cv.setPointerCapture(e.pointerId); target = pointerG(e); });
+  cv.addEventListener('pointermove', e => { if (dragging) target = pointerG(e); });
+  const up = () => { dragging = false; target = { x: 0, y: 0 }; };
+  cv.addEventListener('pointerup', up);
+  cv.addEventListener('pointercancel', up);
+
+  const dir = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+  cv.addEventListener('keydown', e => { if (dir[e.key]) { keys.add(e.key); script = null; e.preventDefault(); } });
+  cv.addEventListener('keyup', e => { keys.delete(e.key); });
+
+  // お手本: 中心 → 制動 → 円弧で右旋回 → 保持 → 円弧で加速 → 中心
+  const polar = (deg, mag) => ({ x: Math.sin(deg * Math.PI / 180) * -mag, y: -Math.cos(deg * Math.PI / 180) * mag });
+  const smooth = s => s * s * (3 - 2 * s);
+  const demoScript = t => {
+    if (t < 1.0) return polar(0, TARGET * smooth(t / 1.0));
+    if (t < 2.0) return polar(0, TARGET);
+    if (t < 3.6) return polar(90 * smooth((t - 2.0) / 1.6), TARGET);
+    if (t < 5.2) return polar(90, TARGET);
+    if (t < 6.8) return polar(90 + 90 * smooth((t - 5.2) / 1.6), TARGET);
+    if (t < 7.8) return polar(180, TARGET * (1 - smooth((t - 6.8) / 1.0)));
+    return null;
+  };
+  const lScript = t => {
+    if (t < 1.0) return polar(0, TARGET * smooth(t / 1.0));
+    if (t < 2.0) return polar(0, TARGET);
+    if (t < 2.8) return polar(0, TARGET * (1 - smooth((t - 2.0) / 0.8)));
+    if (t < 3.6) return polar(90, TARGET * smooth((t - 2.8) / 0.8));
+    if (t < 5.4) return polar(90, TARGET);
+    if (t < 6.4) return polar(90, TARGET * (1 - smooth((t - 5.4) / 1.0)));
+    return null;
+  };
+  function play(fn) { reset(); script = fn; scriptT = 0; cv.focus({ preventScroll: true }); }
+  document.getElementById('btnDemo').addEventListener('click', () => play(demoScript));
+  document.getElementById('btnLshape').addEventListener('click', () => play(lScript));
+  document.getElementById('btnReset').addEventListener('click', reset);
+
+  function reset() {
+    script = null; trail = []; activeT = 0; bandT = 0; dips = 0; wasInBandFor = 0; dipAt = -1;
+    target = { x: 0, y: 0 }; ball = { x: 0, y: 0 };
+  }
+
+  const elG = document.getElementById('mG'), elBand = document.getElementById('mBand'), elDip = document.getElementById('mDip');
+  const lamp = document.getElementById('lamp'), lampText = document.getElementById('lampText'), hint = document.getElementById('hint');
+
+  function step(dt, now) {
+    if (script) {
+      scriptT += dt;
+      const g = script(scriptT);
+      if (g) target = g; else { script = null; target = { x: 0, y: 0 }; }
+    } else if (keys.size) {
+      let x = 0, y = 0;
+      keys.forEach(k => { x += dir[k][0]; y += dir[k][1]; });
+      const m = Math.hypot(x, y) || 1;
+      target = { x: x / m * TARGET, y: y / m * TARGET };
+    } else if (!dragging) {
+      target = { x: 0, y: 0 };
+    }
+    // 車の遅れを一次遅れで（約0.12秒）
+    const k = 1 - Math.exp(-dt / 0.12);
+    ball.x += (target.x - ball.x) * k;
+    ball.y += (target.y - ball.y) * k;
+
+    const mag = Math.hypot(ball.x, ball.y);
+    const inBand = Math.abs(mag - TARGET) <= BAND;
+    let state = 'idle';
+    if (mag > 0.12) {
+      activeT += dt;
+      if (inBand) { bandT += dt; state = 'band'; } else state = 'off';
+    }
+    // G抜け: 帯に0.3秒以上乗った後、0.18 G 未満へ落ち、1.2 秒以内に帯へ戻る
+    if (inBand) {
+      if (dipAt >= 0 && now - dipAt <= 1200) { dips++; flashDip = 1.0; }
+      dipAt = -1;
+      wasInBandFor += dt;
+    } else if (mag < 0.18 && wasInBandFor > 0.3 && dipAt < 0) {
+      dipAt = now; wasInBandFor = 0;
+    } else if (dipAt >= 0 && now - dipAt > 1200) {
+      dipAt = -1;
+    }
+    if (!inBand && mag >= 0.18) wasInBandFor = Math.max(0, wasInBandFor - dt);
+
+    trail.push({ x: ball.x, y: ball.y, s: state, dip: dipAt >= 0, t: now });
+    while (trail.length && now - trail[0].t > 3000) trail.shift();
+
+    elG.innerHTML = mag.toFixed(2) + '<small> G</small>';
+    elBand.innerHTML = (activeT > 0.3 ? Math.round(bandT / activeT * 100) : '—') + '<small> %</small>';
+    elDip.innerHTML = dips + '<small> 回</small>';
+    if (state === 'band') { lamp.style.setProperty('--c', col.blue); lampText.textContent = '帯の上 — 一定'; }
+    else if (state === 'off') { lamp.style.setProperty('--c', col.mild); lampText.textContent = '帯の外'; }
+    else { lamp.style.setProperty('--c', dipAt >= 0 ? col.warn : col.muted); lampText.textContent = dipAt >= 0 ? 'G抜け中' : '待機中'; }
+    if (script === demoScript) hint.textContent = scriptT < 2 ? 'お手本: ブレーキで上へ。帯に乗せて一定に。' : scriptT < 3.6 ? 'お手本: ブレーキを残したまま曲がり始め、帯に沿って左へ転がす。' : scriptT < 5.2 ? 'お手本: 旋回中は一点で一定に。' : 'お手本: アクセルを足しながら下へ転がして立ち上がる。';
+    else if (script === lScript) hint.textContent = scriptT < 2.8 ? 'L字: ブレーキを全部離してから……' : '……曲がり始めるので、途中で中心へ落ちる（G抜け）。';
+  }
+
+  let flashDip = 0;
+  function draw() {
+    ctx.clearRect(0, 0, W, W);
+    // bowl
+    const grd = ctx.createRadialGradient(C, C, R * 0.1, C, C, R * 1.05);
+    grd.addColorStop(0, '#182126'); grd.addColorStop(1, '#090e12');
+    ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(C, C, R * 1.04, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = col.line; ctx.lineWidth = 2;
+    for (const g of [0.1, 0.2, 0.4, 0.5]) { ctx.beginPath(); ctx.arc(C, C, g / 0.5 * R, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(C - R, C); ctx.lineTo(C + R, C); ctx.moveTo(C, C - R); ctx.lineTo(C, C + R); ctx.stroke();
+    // band
+    ctx.strokeStyle = col.gold; ctx.globalAlpha = 0.18; ctx.lineWidth = (2 * BAND) / 0.5 * R;
+    ctx.beginPath(); ctx.arc(C, C, TARGET / 0.5 * R, 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 1; ctx.lineWidth = 2; ctx.setLineDash([8, 8]);
+    ctx.beginPath(); ctx.arc(C, C, TARGET / 0.5 * R, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    // labels
+    ctx.fillStyle = col.muted; ctx.font = '600 26px "Zen Kaku Gothic New", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('制動', C, C - R - 4 + 30); ctx.fillText('加速', C, C + R - 26);
+    ctx.textAlign = 'left'; ctx.fillText('右旋回', C - R + 14, C - 24);
+    ctx.textAlign = 'right'; ctx.fillText('左旋回', C + R - 14, C - 24);
+    ctx.textAlign = 'left'; ctx.font = '22px "JetBrains Mono", monospace'; ctx.fillStyle = col.gold;
+    ctx.fillText('0.30', C + TARGET / 0.5 * R * 0.72, C - TARGET / 0.5 * R * 0.72 - 8);
+    // trail
+    ctx.lineCap = 'round'; ctx.lineWidth = 7;
+    for (let i = 1; i < trail.length; i++) {
+      const a = toScreen(trail[i - 1]), b = toScreen(trail[i]);
+      const age = (performance.now() - trail[i].t) / 3000;
+      ctx.globalAlpha = Math.max(0, 1 - age);
+      ctx.strokeStyle = trail[i].dip ? col.warn : trail[i].s === 'band' ? col.lime : col.muted;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    // ball
+    const p = toScreen(ball);
+    if (flashDip > 0) { ctx.strokeStyle = col.warn; ctx.globalAlpha = flashDip; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(p.x, p.y, 40 * (1.6 - flashDip), 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; }
+    ctx.fillStyle = col.ink; ctx.shadowColor = col.blue; ctx.shadowBlur = 24;
+    ctx.beginPath(); ctx.arc(p.x, p.y, 20, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+  }
+
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    step(dt, now);
+    flashDip = Math.max(0, flashDip - dt * 1.5);
+    draw();
+    requestAnimationFrame(frame);
+  }
+  draw();
+  if (!reduce) requestAnimationFrame(frame);
+  else {
+    // 動きを減らす設定でも、操作したときだけ更新する
+    const tick = now => { const dt = Math.min(0.05, (now - last) / 1000); last = now; step(dt, now); draw(); if (dragging || script || keys.size) requestAnimationFrame(tick); };
+    ['pointerdown', 'keydown'].forEach(ev => cv.addEventListener(ev, () => { last = performance.now(); requestAnimationFrame(tick); }));
+    ['btnDemo', 'btnLshape'].forEach(id => document.getElementById(id).addEventListener('click', () => { last = performance.now(); requestAnimationFrame(tick); }));
+  }
+})();
+</script>
