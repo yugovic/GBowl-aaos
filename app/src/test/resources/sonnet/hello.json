@@ -1,0 +1,38 @@
+{
+  "t": "veh_hello",
+  "v": 1,
+  "schema": 1,
+  "app": "gflow-synthetic",
+  "frame": "aaos_level_xyz",
+  "gps_origin": {
+    "lat": 35.0001234,
+    "lon": 139.0004567,
+    "alt_m": 22.5,
+    "rot_deg": 0,
+    "placeholder": true
+  },
+  "src": {
+    "speed_kmh": "sim",
+    "gear": "sim",
+    "parking_brake": "sim",
+    "ignition": "sim",
+    "fuel_level_pct": "sim",
+    "range_km": "sim",
+    "outside_temp_c": "sim",
+    "night_mode": "sim",
+    "fuel_door_open": "sim",
+    "accel_long_mps2": "sim",
+    "accel_lat_mps2": "sim",
+    "accel_vert_mps2": "sim",
+    "yaw_rate_rps": "sim",
+    "pitch_rate_rps": "sim",
+    "roll_rate_rps": "sim",
+    "gps_lat_deg": "sim",
+    "gps_lon_deg": "sim",
+    "gps_alt_m": "sim",
+    "gps_heading_deg": "sim",
+    "gps_speed_mps": "sim"
+  },
+  "fuel_capacity_l": 45,
+  "fuel_scale": 20
+}

@@ -10,6 +10,8 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.os.Bundle
+import android.os.SystemClock
+import jp.yogilab.marug.vehicle.VehicleReadout
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
@@ -138,9 +140,13 @@ class MainActivity : Activity() {
             }
         }
         btnCalib.setOnClickListener {
-            sensorSource.calibrate()
-            newSession()
-            bowl.showMessage("静止状態の次の入力をゼロ点に設定")
+            if (mode == Mode.NETWORK) {
+                showVehicleDetails(!bowl.showVehicleDetails)
+            } else if (mode == Mode.SENSOR) {
+                sensorSource.calibrate()
+                newSession()
+                bowl.showMessage("静止状態の次の入力をゼロ点に設定")
+            }
         }
         btnSound.setOnClickListener {
             soundOn = !soundOn
@@ -185,7 +191,6 @@ class MainActivity : Activity() {
             Mode.NETWORK -> "ネットワーク\nUDP ${NetProtocol.PORT}"
             Mode.TRACE -> "なぞり練習\n停車中に"
         })
-        btnCalib.isEnabled = mode == Mode.SENSOR
         styleButton(btnMode, mode != Mode.SENSOR)
         // ドリル・レッスンは場所が変わるので作り直す。デモでは使わない。
         restartPractice()
@@ -360,13 +365,43 @@ class MainActivity : Activity() {
     override fun onPause() {
         super.onPause()
         resumed = false
-        current?.stop()
-        current = null
+        stopSource()
         sound.stop()
     }
 
-    private fun startSource() {
+    // Poll the immutable view at 5 Hz, including during radio silence. Never feed a
+    // vehicle frame to a coach, a score, a venue, a location provider or a vehicle API.
+    private val vehicleRefresh = object : Runnable {
+        override fun run() {
+            if (!resumed || current !== netSource || summaryOpen) return
+            val next = netSource.vehicle.snapshot(SystemClock.elapsedRealtime())
+            if (bowl.vehicleReadout?.snapshot != next) bowl.vehicleReadout = VehicleReadout(next)
+            bowl.postDelayed(this, 200L)
+        }
+    }
+
+    private fun showVehicleDetails(open: Boolean) {
+        val network = mode == Mode.NETWORK
+        bowl.showVehicleDetails = network && open
+        btnCalib.isEnabled = network || mode == Mode.SENSOR
+        setButtonLabel(btnCalib, when {
+            !network -> "水平補正\nセンサー用"
+            open -> "Gボウル\n走行画面へ"
+            else -> "SIM 車両\n20項目の詳細"
+        })
+        styleButton(btnCalib, bowl.showVehicleDetails)
+    }
+
+    private fun stopSource() {
+        bowl.removeCallbacks(vehicleRefresh)
         current?.stop()
+        current = null
+        bowl.vehicleReadout = null
+        showVehicleDetails(false)
+    }
+
+    private fun startSource() {
+        stopSource()
         current = when (mode) {
             Mode.DEMO -> demoSource
             Mode.SENSOR -> sensorSource
@@ -402,6 +437,7 @@ class MainActivity : Activity() {
             if (corner != null && event != ScoreEngine.Event.ODANGO) cornerMessage(corner)?.let { bowl.showMessage(it) }
             drill?.let { d -> d.feed(s, corner)?.let { onDrillAttempt(d, it) } }
         }
+        if (current === netSource) vehicleRefresh.run()
     }
 
     /** コーナーを抜けた直後の一言。評価した受け渡しがなければ出さない。 */
@@ -424,8 +460,7 @@ class MainActivity : Activity() {
 
     private fun finishDrive() {
         if (summaryOpen) return
-        current?.stop()
-        current = null
+        stopSource()
         sound.stop()
         summaryOpen = true
         val summary = coach.summary()
@@ -622,7 +657,7 @@ class MainActivity : Activity() {
                 "ドリル\n「ドリル」から課題を選ぶと、試技ごとに自動で判定し、3回成功すると次の課題へ進みます（一定ホールド → まっすぐブレーキ → 進入で転がす → 立ち上がりで転がす → 切り返し）。実センサーでは場所を選べます。実車は目標 0.20 G・上限 0.25 G で、それを超えたGでは合格になりません。シミュレーター（Godot 連携）は目標 0.40 G です。デモ中に選ぶと、なぞり練習に切り替わります。\n\n" +
                 "レッスン\n「ドリル」の上半分はレッスン Lv1〜6 です（Gの地図を読む → 一定に保つ → まっすぐブレーキ → 進入で転がす → 立ち上がりで転がす → 1本を通して）。前のレッスンをクリアすると次が開き、進み具合は場所（なぞり練習・シミュレーター・実車）ごとに端末に保存されます。\n\n" +
                 "記録と成長グラフ\n「走行終了」のたびに、受け渡しのあった走行を1件ずつ記録します（デモは記録しません）。「記録」で、週ごとの円弧の割合と平均G抜け、レッスンの進み具合、直近の走行を見られます。\n\n" +
-                "ネットワーク入力\n入力モードを「ネットワーク」にすると、UDP ${NetProtocol.PORT} で G を受け取ります。同じネットワークの PC で Godot のゲームを動かせば、実機のヘッドユニットでも走りが届きます。ゲーム側からドリルやレッスンの開始、走行終了の合図も送れます。\n\n" +
+                "ネットワーク入力\n入力モードを「ネットワーク」にすると、UDP ${NetProtocol.PORT} で G を受け取ります。同じネットワークの PC で Godot のゲームを動かせば、実機のヘッドユニットでも走りが届きます。ゲーム側からドリルやレッスンの開始、走行終了の合図も送れます。Sonnet Drive の模擬信号は「SIM 車両」で停車中に確認してください。Gの採点や車両のシステムには使いません。3秒途絶えると「車両信号なし」になります。\n\n" +
                 "ゴースト\n振り返りのコーナーカードには、お手本または自己ベストのコーナーを薄く重ねられます。大きさ（ピーク横G）をそろえて、形だけを比べます。\n\n" +
                 "Gボウル課題\n金色の0.30 Gリングとおだんごは、5点満点の評価とは別の課題です。軌跡は2.6秒、グラフは12秒。実際の操作は道路状況を優先してください。\n\n" +
                 "音と波紋\n青の評価では澄んだ音、白では濁りを加えます。波紋表示では穏やかな音になりますが、左の評価ランプは継続します。\n\n" +

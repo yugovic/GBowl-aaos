@@ -10,6 +10,9 @@ import java.net.Inet4Address
 import java.net.InetSocketAddress
 import java.net.NetworkInterface
 import java.net.SocketTimeoutException
+import java.nio.charset.CharacterCodingException
+import jp.yogilab.marug.vehicle.SonnetVehicleSource
+import jp.yogilab.marug.vehicle.VehicleSource
 
 /**
  * ネットワーク入力の約束ごと（UDP・テキスト・1行1メッセージ・1パケットに複数行可）。
@@ -63,6 +66,32 @@ object NetProtocol {
     fun parsePacket(text: String): List<Msg> = text.lineSequence().mapNotNull { parse(it) }.toList()
 }
 
+/** One listener and two disjoint consumers. A JSON datagram can never emit a scoring event. */
+internal class NetworkPackets {
+    val vehicle = SonnetVehicleSource()
+
+    fun read(packet: DatagramPacket, nowMs: Long): List<NetProtocol.Msg> {
+        if (packet.length !in 1..LIMIT) return emptyList()
+        val text = try {
+            packet.data.decodeToString(packet.offset, packet.offset + packet.length, throwOnInvalidSequence = true)
+        } catch (_: CharacterCodingException) {
+            return emptyList()
+        }
+        val first = text.firstOrNull { !it.isWhitespace() && it != '\uFEFF' }
+        if (first == '{' || first == '[') {
+            // Even unknown, broken and multiline JSON stays off the text command path.
+            if (first == '{') vehicle.receive(text, packet.socketAddress, nowMs)
+            return emptyList()
+        }
+        return NetProtocol.parsePacket(text)
+    }
+
+    companion object {
+        // Receive one extra byte so a truncated datagram is never accepted as a complete command.
+        const val LIMIT = 2048
+    }
+}
+
 /**
  * ネットワーク入力ソース。UDP 47474 で待ち受け、G はサンプルとして、命令は onCommand へ渡す（どちらもメインスレッド）。
  * 実機のヘッドユニットでも、同じネットワークの PC（Godot など）から G を受け取れる。
@@ -78,13 +107,18 @@ class NetGSource(private val listenPort: Int = NetProtocol.PORT) : GSource {
     @Volatile var error: String? = null
         private set
 
+    @Volatile private var packets = NetworkPackets()
+    internal val vehicle: VehicleSource get() = packets.vehicle
+
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var running = false
-    private var socket: DatagramSocket? = null
+    @Volatile private var socket: DatagramSocket? = null
     private var thread: Thread? = null
 
     override fun start(listener: (GSample) -> Unit) {
         stop()
+        val session = NetworkPackets()
+        packets = session
         running = true
         error = null
         thread = Thread {
@@ -97,13 +131,13 @@ class NetGSource(private val listenPort: Int = NetProtocol.PORT) : GSource {
             } catch (e: Exception) {
                 error = "UDP $listenPort を開けません: ${e.message}"
                 Log.w("GFlow", "net bind failed", e)
-                main.post { onStatus?.invoke() }
+                main.post { if (running && packets === session) onStatus?.invoke() }
                 return@Thread
             }
             Log.i("GFlow", "net listening on UDP $listenPort")
             socket = s
-            val buf = ByteArray(2048)
-            while (running) {
+            val buf = ByteArray(NetworkPackets.LIMIT + 1)
+            while (running && packets === session) {
                 val packet = DatagramPacket(buf, buf.size)
                 try {
                     s.receive(packet)
@@ -115,11 +149,11 @@ class NetGSource(private val listenPort: Int = NetProtocol.PORT) : GSource {
                 }
                 val now = SystemClock.elapsedRealtimeNanos()
                 lastSender = packet.address?.hostAddress
-                val msgs = NetProtocol.parsePacket(String(packet.data, 0, packet.length, Charsets.UTF_8))
+                val msgs = session.read(packet, now / 1_000_000L)
                 if (msgs.isEmpty()) continue
                 main.post {
-                    if (!running) return@post
                     for (m in msgs) {
+                        if (!running || packets !== session) return@post
                         if (m is NetProtocol.Msg.G) listener(GSample(m.gx, m.gy, now)) else onCommand?.invoke(m)
                     }
                 }
@@ -134,6 +168,8 @@ class NetGSource(private val listenPort: Int = NetProtocol.PORT) : GSource {
         socket = null
         thread?.join(700)
         thread = null
+        packets.vehicle.clear()
+        lastSender = null
     }
 
     companion object {

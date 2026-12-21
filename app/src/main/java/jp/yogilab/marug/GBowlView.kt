@@ -5,6 +5,9 @@ import android.graphics.*
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
+import jp.yogilab.marug.vehicle.Reception
+import jp.yogilab.marug.vehicle.VehicleReadout
 import java.util.Locale
 import kotlin.math.*
 
@@ -38,6 +41,10 @@ class GBowlView(context: Context) : View(context) {
         set(value) { field = value; invalidate() }
     /** ネットワーク入力（UDP）中。 */
     var netMode = false
+        set(value) { field = value; invalidate() }
+    internal var vehicleReadout: VehicleReadout? = null
+        set(value) { field = value; invalidate() }
+    internal var showVehicleDetails = false
         set(value) { field = value; invalidate() }
     /** ボウルの下に出す一言（デモの字幕・練習の案内）。null なら通常の説明。 */
     var caption: String? = null
@@ -186,7 +193,14 @@ class GBowlView(context: Context) : View(context) {
         val mag = hypot(gx, gy)
         val target = band?.target?.toFloat() ?: engine?.targetG ?: 0.3f
         val accent = if (rippleMode) blue else green
+        val vehicle = if (netMode) vehicleReadout else null
+        if (showVehicleDetails && vehicle != null) {
+            drawVehicleDetails(c, vehicle)
+            c.restore()
+            return
+        }
         header(c, live, accent)
+        if (vehicle != null) drawVehicleStrip(c, vehicle)
         session(c, accent, live)
         bowl(c, now, live, mag, target, accent)
         telemetry(c, now, live, mag, target, accent)
@@ -202,7 +216,7 @@ class GBowlView(context: Context) : View(context) {
     private fun header(c: Canvas, live: Boolean, accent: Int) {
         line(c, 31f, 27f, 31f, 57f, accent, 5f)
         line(c, 42f, 27f, 42f, 57f, accent, 2f)
-        label(c, appName, 59f, 55f, 39f, ink, numeric = true)
+        label(c, appName, 59f, 55f, if (appName.length > 7) 29f else 39f, ink, numeric = true)
         label(c, "DRIVING DYNAMICS", 230f, 39f, 12f, ink, heavy = true)
         label(c, "PRECISION IN EVERY MOTION", 230f, 58f, 10f, muted)
         label(c, "Gのつながりを、感じよう。", 29f, 82f, 13f, muted)
@@ -211,9 +225,70 @@ class GBowlView(context: Context) : View(context) {
         c.drawRect(857f, 39f, 865f, 47f, fill)
         label(c, if (traceMode) "TRACE  /  なぞり練習" else if (netMode) "NET  /  ネットワーク" else if (demoMode) "DEMO  /  お手本走行" else "LIVE  /  実センサー", 876f, 48f, 14f, ink)
         label(c, if (rippleMode) "波紋モード" else "ボールモード", 1170f, 48f, 14f, accent, right = true)
-        label(c, if (traceMode) "停車中に・指でボールを転がす" else if (netMode) (if (live) "UDP 受信中" else "UDP 待ち受け中") else if (demoMode) "34秒のデモを再生中" else if (live) "センサー入力中" else "センサー入力待ち", 1170f, 79f, 12f, muted, right = true)
+        label(c, if (traceMode) "停車中に・指でボールを転がす" else if (netMode) (if (live) "UDP  /  G 受信中" else "UDP  /  G 待ち受け中") else if (demoMode) "34秒のデモを再生中" else if (live) "センサー入力中" else "センサー入力待ち", 1170f, 79f, 12f, muted, right = true)
         line(c, 28f, 96f, 1172f, 96f, grid)
         line(c, 28f, 96f, 147f, 96f, accent, 2f)
+    }
+
+    /** Network-only, deliberately separate from the G ball and score graphs. */
+    private fun drawVehicleStrip(c: Canvas, v: VehicleReadout) {
+        val color = if (v.snapshot.reception == Reception.LIVE) green else amber
+        line(c, 415f, 28f, 415f, 76f, grid, 2f)
+        label(c, v.origin, 433f, 43f, 17f, color, heavy = true)
+        label(c, v.status, 485f, 43f, 15f, ink)
+        label(c, v.coverage, 813f, 43f, 15f, color, right = true, numeric = true)
+        if (v.connected) {
+            label(c, v.speed, 433f, 74f, 23f, ink, numeric = true)
+            label(c, v.gear, 558f, 74f, 23f, color, numeric = true)
+            label(c, "燃料  ${v.fuel}", 594f, 73f, 16f, ink)
+            label(c, v.range, 813f, 74f, 20f, ink, right = true, numeric = true)
+        } else {
+            label(c, "表示専用  /  採点はG入力のみ", 433f, 72f, 15f, muted)
+        }
+    }
+
+    private fun drawVehicleDetails(c: Canvas, v: VehicleReadout) {
+        val color = if (v.snapshot.reception == Reception.LIVE) green else amber
+        panel(c, 30f, 24f, 112f, 68f, green, green)
+        label(c, v.origin, 71f, 55f, 26f, Color.rgb(13, 22, 14), center = true, numeric = true)
+        label(c, "Sonnet Drive", 132f, 57f, 33f, ink, numeric = true)
+        label(c, "車両信号  /  表示専用", 340f, 54f, 19f, muted)
+        label(c, v.status, 1008f, 54f, 22f, color, right = true, heavy = true)
+        label(c, v.coverage, 1168f, 57f, 31f, color, right = true, numeric = true)
+        line(c, 30f, 90f, 1170f, 90f, grid)
+        v.primary.forEachIndexed { i, (title, value) ->
+            val x = 32f + i * 289f
+            if (i > 0) line(c, x - 18f, 111f, x - 18f, 187f, grid)
+            label(c, title, x, 124f, 18f, muted)
+            label(c, value, x, 179f, 45f, if (value == "—") muted else ink, numeric = true)
+        }
+        fun column(x: Float, title: String, note: String, rows: List<Pair<String, String>>) {
+            panel(c, x, 210f, x + 369f, 535f)
+            line(c, x + 1f, 210f, x + 76f, 210f, blue, 3f)
+            label(c, title, x + 20f, 248f, 22f, ink, heavy = true)
+            label(c, note, x + 349f, 248f, 15f, blue, right = true)
+            val pitch = 258f / rows.size
+            rows.forEachIndexed { i, (name, value) ->
+                val top = 265f + pitch * i
+                val baseline = top + pitch / 2 + 7f
+                line(c, x + 20f, top, x + 349f, top, grid)
+                label(c, name, x + 20f, baseline, 17f, muted)
+                label(c, value, x + 349f, baseline, 22f, if (value == "—") muted else ink,
+                    right = true, numeric = true)
+            }
+        }
+        column(30f, "車両状態", "SIM", v.vehicle)
+        column(415f, "加速度・角速度", "右  /  前  /  上", v.motion)
+        column(800f, "GPS", v.gpsNote, v.gps)
+        label(c, "—  未受信・期限切れ・範囲外", 30f, 575f, 16f, muted)
+        label(c, "採点はG入力のみ  /  詳細は停車中に確認してください", 1169f, 575f, 16f, muted, right = true)
+    }
+
+    override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        val v = vehicleReadout ?: return
+        if (netMode) info.contentDescription =
+            if (showVehicleDetails) v.description else "${info.contentDescription} ${v.summary}"
     }
 
     private fun coachingColor(live: Boolean): Int = when (if (live) coach.state else DriveCoach.State.WAITING) {

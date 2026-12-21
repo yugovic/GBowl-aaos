@@ -1,0 +1,29 @@
+{
+  "t": "veh",
+  "v": 1,
+  "seq": 1,
+  "ms": 0,
+  "full": true,
+  "sig": {
+    "speed_kmh": 72,
+    "gear": "D",
+    "parking_brake": false,
+    "ignition": "ON",
+    "fuel_level_pct": 80,
+    "range_km": 540,
+    "outside_temp_c": 18,
+    "night_mode": false,
+    "fuel_door_open": false,
+    "accel_long_mps2": 0.19,
+    "accel_lat_mps2": -3.92,
+    "accel_vert_mps2": 9.81,
+    "yaw_rate_rps": 0.196,
+    "pitch_rate_rps": 0.012,
+    "roll_rate_rps": -0.02,
+    "gps_lat_deg": 35.0001234,
+    "gps_lon_deg": 139.0004567,
+    "gps_alt_m": 22.5,
+    "gps_heading_deg": 301.2,
+    "gps_speed_mps": 20
+  }
+}
